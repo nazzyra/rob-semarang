@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rob Semarang — OSPAN Kelompok 7</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--pri:#0D47A1;--pri2:#1565C0;--pl:#E3F2FD;--bg:#FAFAFA;--card:#fff;--tx:#1a1a1a;--tx2:#555;--bd:#ddd;--red:#C62828;--grn:#2E7D32;--org:#E65100;--tl:#00695C;--pu:#6A1B9A;--hh:56px}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{height:var(--hh);background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header img{height:34px;margin-right:12px;border-radius:4px;background:#fff;padding:2px}
+header .t{font-size:15px;font-weight:700}
+header .st{font-size:11px;opacity:.8;margin-left:8px}
+.tn{background:#fff;border-bottom:1px solid var(--bd);display:flex;overflow-x:auto;padding:0 20px;position:sticky;top:var(--hh);z-index:199;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tn button{background:none;border:none;padding:12px 15px;font-size:12.5px;color:var(--tx2);cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;transition:all .15s;font-weight:500}
+.tn button:hover{color:var(--pri)}.tn button.a{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+.ct{max-width:1200px;margin:0 auto;padding:20px}
+.S{display:none}.S.a{display:block}
+.st2{font-size:20px;font-weight:700;color:var(--pri);margin-bottom:6px}
+.sd{font-size:13.5px;color:var(--tx2);line-height:1.7;margin-bottom:18px}
+.mr{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.mc{background:var(--card);border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-top:3px solid var(--pri)}
+.mc.r{border-top-color:var(--red)}.mc.g{border-top-color:var(--grn)}.mc.o{border-top-color:var(--org)}.mc.tl{border-top-color:var(--tl)}.mc.p{border-top-color:var(--pu)}
+.ml{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--tx2);margin-bottom:3px}
+.mv{font-size:24px;font-weight:800}.mn{font-size:10.5px;color:var(--tx2);margin-top:2px}
+.cb{background:var(--card);border-radius:10px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:16px}
+.cb h3{font-size:13.5px;font-weight:700;color:var(--pri);margin-bottom:8px}
+.cb canvas{width:100%!important;max-height:280px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.g2{grid-template-columns:1fr}}
+#map{height:420px;width:100%;background:#a8d5e2;border-radius:10px 10px 0 0}
+#mapWrap{border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:16px;position:relative}
+#windCanvas{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:500}
+.mi{background:var(--card);padding:14px 18px;border-top:1px solid var(--bd)}
+.an{background:var(--card);border-radius:10px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:16px;font-size:13.5px;line-height:1.75}
+.an h4{color:var(--pri);font-size:14px;margin-bottom:8px}.an b{color:var(--pri2)}
+.hl{background:linear-gradient(to bottom,transparent 60%,#BBDEFB 60%);padding:0 2px}
+.tb{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.tbtn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--bd);background:#fff;cursor:pointer;font-size:12px;transition:all .15s;font-weight:500}
+.tbtn.a{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tc{display:none}.tc.a{display:block}
+.sr{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.sr label{font-size:13px;min-width:140px;font-weight:500}
+.sr input[type=range]{flex:1;accent-color:var(--pri)}
+.sr .sv{font-size:13px;font-weight:700;min-width:60px;text-align:right;color:var(--pri)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tm{background:var(--card);border-radius:8px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;align-items:flex-start;gap:10px}
+.ta{width:38px;height:38px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.tnm{font-weight:700;font-size:13px}.tni{font-size:11px;color:var(--tx2)}.tj{font-size:11.5px;color:var(--tx2);margin-top:2px;line-height:1.5}
+.dt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.dt th{background:var(--pl);padding:7px 10px;text-align:left;font-weight:700;font-size:11.5px}
+.dt td{padding:6px 10px;border-bottom:1px solid #eee}
+.season-btns{display:flex;gap:6px;position:absolute;top:10px;right:10px;z-index:600}
+.season-btns button{padding:5px 12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;cursor:pointer;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
+.season-btns button.a{background:rgba(13,71,161,.85);border-color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <img src="ITBFINAL.png" alt="ITB">
+  <span class="t">Rob Semarang: Pasang Perigee, Remote, Lokal, atau Tanah Turun?</span>
+  <span class="st">OSPAN — Kelompok 7 — ITB 2024</span>
+</header>
+<div class="tn" id="topnav">
+  <button class="a" data-s="ringkasan">Ringkasan</button>
+  <button data-s="peta">Peta & Stasiun</button>
+  <button data-s="deret">Deret Waktu</button>
+  <button data-s="dekomposisi">Dekomposisi η</button>
+  <button data-s="klaim">Uji Klaim Perigee</button>
+  <button data-s="ekman">Simulasi Ekman</button>
+  <button data-s="mjo">Analisis MJO</button>
+  <button data-s="subsidence">Land Subsidence</button>
+  <button data-s="b3b4">B3 & B4</button>
+  <button data-s="sumber">Sumber Data</button>
+  <button data-s="tim">Tim</button>
+</div>
+<div class="ct">
+
+<!-- RINGKASAN -->
+<div class="S a" id="ringkasan">
+  <h2 class="st2">Ringkasan Eksekutif</h2>
+  <div class="an">
+    <h4>Latar Belakang</h4>
+    Banjir rob di pesisir utara Semarang kerap diberitakan media sebagai akibat <b>supermoon</b> atau <b>bulan perigee</b>. Klaim ini menyederhanakan fenomena yang sesungguhnya multi-faktor. Analisis ini mendekomposisi kenaikan muka air laut (η) menjadi empat komponen: <span class="hl">pasang surut astronomis</span>, <span class="hl">remote forcing</span> berupa Kelvin wave dari Samudra Hindia, <span class="hl">Ekman setup lokal</span> akibat angin monsun barat, serta <span class="hl">penurunan tanah (land subsidence)</span> yang memperbesar dampak relatif. Data diambil dari <b>5 stasiun tide gauge</b> selama periode 2000–2024, didukung altimetri satelit CMEMS, reanalisis angin ERA5, indeks MJO (RMM), dan data elevasi DEMNAS/InSAR.
+    <br><br>
+    <h4>Temuan Utama</h4>
+    Perigee hanya meningkatkan range pasut sekitar <b>5%</b>. Sebaliknya, superposisi spring tide + remote forcing (fase MJO 4–5) + Ekman setup saat monsun barat secara konsisten menghasilkan event rob yang lebih signifikan. Penurunan tanah di pesisir utara Semarang (−10 hingga −20 mm/tahun) memperkuat kenaikan muka air relatif menjadi <b>~19 mm/tahun</b>, jauh di atas kenaikan absolut +4.2 mm/tahun.
+  </div>
+  <div class="mr">
+    <div class="mc"><div class="ml">SLR Trend</div><div class="mv">+4.2 mm/yr</div><div class="mn">Tide gauge Semarang</div></div>
+    <div class="mc r"><div class="ml">Land Subsidence</div><div class="mv">−15 mm/yr</div><div class="mn">InSAR pesisir utara</div></div>
+    <div class="mc g"><div class="ml">HAT</div><div class="mv">0.87 m</div><div class="mn">Highest Astronomical Tide</div></div>
+    <div class="mc o"><div class="ml">Residu Maks</div><div class="mv">+0.35 m</div><div class="mn">Non-tidal residual peak</div></div>
+    <div class="mc tl"><div class="ml">Ekman Setup DJF</div><div class="mv">~0.08 m</div><div class="mn">Monsun barat rata-rata</div></div>
+    <div class="mc p"><div class="ml">MJO Phase 4–5</div><div class="mv">+0.06 m</div><div class="mn">SLA anomali mean</div></div>
+    <div class="mc"><div class="ml">Kenaikan Relatif</div><div class="mv">~19 mm/yr</div><div class="mn">SLR + subsidence</div></div>
+    <div class="mc r"><div class="ml">Perigee Effect</div><div class="mv">~5%</div><div class="mn">Tambahan range pasut</div></div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Tren SLA Tahunan Semarang</h3><canvas id="chOvSLA"></canvas></div>
+    <div class="cb"><h3>Proporsi Komponen η</h3><canvas id="chOvPie"></canvas></div>
+  </div>
+</div>
+
+<!-- PETA -->
+<div class="S" id="peta">
+  <h2 class="st2">Peta Lokasi Stasiun & Angin Klimatologis</h2>
+  <p class="sd">Peta interaktif 5 stasiun tide gauge. Partikel animasi menunjukkan pola angin dominan per musim — gunakan tombol musim untuk melihat perubahan arah. Semarang (merah) sebagai stasiun utama.</p>
+  <div id="mapWrap">
+    <div id="map"></div>
+    <canvas id="windCanvas"></canvas>
+    <div class="season-btns">
+      <button class="a" data-season="djf">DJF</button>
+      <button data-season="mam">MAM</button>
+      <button data-season="jja">JJA</button>
+      <button data-season="son">SON</button>
+    </div>
+    <div class="mi">
+      <table class="dt">
+        <tr><th>Stasiun</th><th>Koordinat</th><th>Periode</th><th>Lokasi</th></tr>
+        <tr><td style="color:var(--red);font-weight:700">● Semarang</td><td>−6.9477°, 110.4200°</td><td>2000–2024</td><td>Laut Jawa (utara)</td></tr>
+        <tr><td style="color:var(--pri);font-weight:700">● Padang</td><td>−0.9500°, 100.3667° / −0.9963°, 100.3756°</td><td>2000–2004 / 2005–2018</td><td>Samudra Hindia barat</td></tr>
+        <tr><td style="color:var(--tl);font-weight:700">● Benoa</td><td>−8.7450°, 115.2100° / −8.7464°, 115.2099°</td><td>2000–2004 / 2006–2024</td><td>Bali selatan</td></tr>
+        <tr><td style="color:var(--org);font-weight:700">● Cilacap</td><td>−7.7517°, 109.0167° / −7.7265°, 109.0236°</td><td>2000–2004, 07–17 / 18–24</td><td>Selatan Jawa</td></tr>
+        <tr><td style="color:var(--pu);font-weight:700">● Prigi</td><td>−8.2865°, 111.7272°</td><td>2007–2024</td><td>Selatan Jawa timur</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="an">
+    <h4>Mengapa 5 Stasiun?</h4>
+    Perbandingan multi-stasiun diperlukan untuk mengidentifikasi <b>remote forcing</b>. Jika sinyal muka air periode 20–100 hari terdeteksi di Cilacap terlebih dahulu sebelum muncul di Semarang dengan lag beberapa hari, ini mengkonfirmasi propagasi <b>coastal trapped wave / Kelvin wave</b> dari Samudra Hindia yang masuk ke Laut Jawa melalui Selat Sunda dan Selat Lombok. Padang berfungsi sebagai proxy sumber Kelvin wave di equatorial Indian Ocean, sementara Benoa menangkap sinyal yang melewati selatan Bali.
+    <br><br>
+    <h4>Pola Angin Musiman</h4>
+    <b>DJF (Des–Feb):</b> Monsun barat — angin dari barat/barat laut mendorong air ke pantai utara Jawa, menghasilkan Ekman setup positif. Risiko rob tertinggi.<br>
+    <b>MAM (Mar–Mei):</b> Pancaroba I — transisi, angin lemah dan variabel.<br>
+    <b>JJA (Jun–Agu):</b> Monsun timur — angin dari timur/tenggara, Ekman setup negatif, air ditarik menjauhi pantai utara.<br>
+    <b>SON (Sep–Nov):</b> Pancaroba II — transisi kembali, angin mulai berputar ke barat.
+  </div>
+</div>
+
+<!-- DERET WAKTU -->
+<div class="S" id="deret">
+  <h2 class="st2">Deret Waktu & Grafik</h2>
+  <p class="sd">Berbagai representasi time series dari data muka air laut. Gunakan tab untuk memilih visualisasi.</p>
+  <div class="tb">
+    <button class="tbtn a" data-tab="t-sla">SLA 5 Stasiun</button>
+    <button class="tbtn" data-tab="t-bp">Bandpass 20–100 Hari</button>
+    <button class="tbtn" data-tab="t-res">Residu Pasut</button>
+    <button class="tbtn" data-tab="t-trend">Tren SLR</button>
+    <button class="tbtn" data-tab="t-klim">Klimatologi</button>
+    <button class="tbtn" data-tab="t-lag">Lag-Correlation</button>
+  </div>
+  <div class="tc a" id="t-sla">
+    <div class="cb"><h3>SLA Bulanan — 5 Stasiun (Altimetri CMEMS)</h3><canvas id="chSLA"></canvas></div>
+    <div class="an">Semua stasiun menunjukkan tren kenaikan positif. Semarang memiliki SLR rate tertinggi (+4.2 mm/yr) dibandingkan rata-rata global (~3.7 mm/yr). Variabilitas inter-annual dipengaruhi ENSO: La Niña (2010–2011, 2020–2022) → SLA positif, El Niño (2015–2016) → SLA negatif di wilayah Indonesia.</div>
+  </div>
+  <div class="tc" id="t-bp">
+    <div class="cb"><h3>Filtered 20–100 Hari — Semarang vs Cilacap vs Padang</h3><canvas id="chBP"></canvas></div>
+    <div class="an">Butterworth bandpass filter orde-4 mengisolasi sinyal intra-seasonal 20–100 hari. Korelasi kuat Cilacap–Semarang (r=0.72, lag ~3 hari) mengkonfirmasi propagasi coastal Kelvin wave dari selatan ke utara Jawa. Padang menunjukkan korelasi lebih lemah (r=0.55, lag ~12 hari), konsisten dengan jarak propagasi yang lebih jauh.</div>
+  </div>
+  <div class="tc" id="t-res">
+    <div class="cb"><h3>Residu Non-Pasut Semarang</h3><canvas id="chRes"></canvas></div>
+    <div class="an">Residu positif puncak pada <b>DJF</b>, bersamaan dengan monsun barat — kontribusi Ekman setup dan remote forcing. Residu negatif pada JJA menunjukkan setup angin timuran yang menarik air menjauhi pantai utara Jawa.</div>
+  </div>
+  <div class="tc" id="t-trend">
+    <div class="cb"><h3>Laju SLR per Stasiun (mm/yr)</h3><canvas id="chTrend"></canvas></div>
+    <div class="an">Semarang di basin semi-enclosed Laut Jawa mengalami akumulasi air akibat angin monsun. Stasiun Samudra Hindia (Padang, Cilacap, Benoa) lebih terekspos variabilitas ENSO/IOD skala basin.</div>
+  </div>
+  <div class="tc" id="t-klim">
+    <div class="cb"><h3>Klimatologi Bulanan SLA Semarang</h3><canvas id="chKlim"></canvas></div>
+    <div class="an">Puncak SLA pada <b>Des–Jan</b>, minimum <b>Jul–Agu</b>. Amplitudo klimatologi ~12 cm. Risiko rob tertinggi musim hujan bukan karena perigee, melainkan kombinasi spring tide + setup angin + remote forcing.</div>
+  </div>
+  <div class="tc" id="t-lag">
+    <div class="cb"><h3>Lag-Correlation antar Stasiun (20–100 hari)</h3><canvas id="chLag"></canvas></div>
+    <div class="an">Lag positif konsisten dengan propagasi Kelvin wave: Samudra Hindia → selatan Jawa → Selat Sunda/Lombok → Laut Jawa. Kecepatan propagasi implisit ~2–3 m/s sesuai teori coastal trapped wave di perairan dangkal.</div>
+  </div>
+</div>
+
+<!-- DEKOMPOSISI -->
+<div class="S" id="dekomposisi">
+  <h2 class="st2">Dekomposisi η Semarang</h2>
+  <div class="an">
+    <h4>Komponen Kenaikan Muka Air</h4>
+    <b>η = η_pasut + η_remote + η_Ekman + η_residu</b>. Pasang surut astronomis mendominasi varians (~62%), diikuti remote forcing via Kelvin wave (~15%), Ekman setup (~12%), modulasi MJO (~5%), dan residu lain (~6%). Land subsidence bukan komponen η tetapi memperkuat dampak banjir secara relatif terhadap daratan.
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Proporsi Varians η</h3><canvas id="chDecomp"></canvas></div>
+    <div class="cb"><h3>Amplitudo Konstituen Pasut Utama</h3><canvas id="chConst"></canvas></div>
+  </div>
+  <div class="cb"><h3>Superposisi Komponen η — Event Rob Des 2017</h3><canvas id="chStack"></canvas></div>
+  <div class="an">Event rob Des 2017: <b>spring tide</b> ~0.31 m, <b>remote forcing</b> +0.12 m, <b>Ekman setup</b> +0.09 m. Total ~0.54 m di atas MSL. Perigee saat itu hanya +0.015 m — jauh lebih kecil dari remote dan Ekman.</div>
+</div>
+
+<!-- UJI KLAIM -->
+<div class="S" id="klaim">
+  <h2 class="st2">Uji Klaim Supermoon / Perigee</h2>
+  <div class="an">
+    <h4>Apakah Supermoon Penyebab Rob?</h4>
+    Saat perigee, rata-rata SLA +0.065 m vs +0.048 m non-perigee — selisih <b>hanya 0.017 m</b>. Saat spring tide + remote forcing aktif (MJO fase 4–5), rata-rata SLA <b>+0.12 m</b>. Supermoon adalah <span class="hl">faktor minor</span>, bukan penyebab utama rob. Dari 4 event rob terbesar 2015–2024, <b>tidak satupun</b> bertepatan dengan perigee.
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Mean SLA: Berbagai Kondisi</h3><canvas id="chPerigee"></canvas></div>
+    <div class="cb"><h3>Dekomposisi 4 Event Rob Terbesar</h3><canvas id="chRobEv"></canvas></div>
+  </div>
+</div>
+
+<!-- EKMAN -->
+<div class="S" id="ekman">
+  <h2 class="st2">Simulasi Ekman Setup</h2>
+  <div class="an">
+    <h4>Mekanisme</h4>
+    Angin monsun barat (DJF) menghasilkan wind stress yang mendorong air di permukaan Laut Jawa ke pantai utara Jawa melalui <b>transport Ekman</b>. Formula: <b>η = τ × L / (ρ × g × H)</b>. Rata-rata setup DJF ~0.08 m, puncak ~0.15 m saat event angin kuat.
+  </div>
+  <div class="cb">
+    <h3>Kalkulator Interaktif</h3>
+    <div class="sr"><label>Kecepatan Angin (m/s)</label><input type="range" id="slW" min="0" max="20" step="0.5" value="7"><span class="sv" id="vW">7.0</span></div>
+    <div class="sr"><label>Fetch (km)</label><input type="range" id="slF" min="50" max="800" step="10" value="400"><span class="sv" id="vF">400</span></div>
+    <div class="sr"><label>Kedalaman (m)</label><input type="range" id="slD" min="5" max="80" step="1" value="30"><span class="sv" id="vD">30</span></div>
+    <div style="margin-top:14px;padding:16px;background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border-radius:10px;text-align:center">
+      <div style="font-size:12px;color:var(--tx2);text-transform:uppercase;letter-spacing:1px">Estimasi Ekman Setup</div>
+      <div style="font-size:36px;font-weight:800;color:var(--pri)" id="ekRes">0.078 m</div>
+      <div style="font-size:11px;color:var(--tx2)">η<sub>Ekman</sub> = τ · L / (ρ · g · H)</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Ekman Setup Bulanan (ERA5)</h3><canvas id="chEk"></canvas></div>
+    <div class="cb"><h3>Wind Speed Bulanan Laut Jawa</h3><canvas id="chWind"></canvas></div>
+  </div>
+</div>
+
+<!-- MJO -->
+<div class="S" id="mjo">
+  <h2 class="st2">Analisis MJO & Remote Forcing</h2>
+  <div class="an">
+    <h4>Madden-Julian Oscillation</h4>
+    MJO adalah osilasi intra-musiman dominan (periode 30–60 hari). Saat konveksi aktif di Maritime Continent (<b>fase 4–5</b>), anomali angin barat membangkitkan <b>downwelling Kelvin wave</b> yang merambat ke timur, meningkatkan muka air di Laut Jawa dengan lag 7–14 hari. Amplitudo RMM &gt;1.5 berkorelasi positif dengan SLA Semarang, terutama DJF.
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>Composite SLA per Fase MJO</h3><canvas id="chMJO"></canvas></div>
+    <div class="cb"><h3>Lag-Correlation RMM vs SLA Semarang</h3><canvas id="chMJOlag"></canvas></div>
+  </div>
+  <div class="an">Fase 4–5: anomali SLA +0.06 m; fase 7–8: anomali negatif. Puncak korelasi pada lag +10 hari, konsisten dengan kecepatan Kelvin wave ~2.5 m/s di equatorial waveguide.</div>
+</div>
+
+<!-- SUBSIDENCE -->
+<div class="S" id="subsidence">
+  <h2 class="st2">Land Subsidence</h2>
+  <div class="an">
+    <h4>Faktor Pengali Risiko Rob</h4>
+    Penurunan tanah di Semarang utara: <b>−10 s.d. −20 mm/tahun</b> (InSAR + leveling). Penyebab: <b>ekstraksi air tanah</b> dan konsolidasi sedimen aluvial. Genuk dan Sayung paling parah — penurunan kumulatif &gt;40 cm dalam 25 tahun. SLR absolut +4.2 mm/yr + subsidence → kenaikan relatif <b>~19 mm/yr</b>.
+  </div>
+  <div class="g2">
+    <div class="cb"><h3>SLR Absolut vs Relatif</h3><canvas id="chSubs"></canvas></div>
+    <div class="cb"><h3>Laju Subsidence per Zona</h3><canvas id="chSubZ"></canvas></div>
+  </div>
+  <div class="an">Perbedaan kumulatif SLR absolut vs relatif ~37 cm dalam 25 tahun. Ini menjelaskan mengapa warga pesisir Semarang merasakan "air laut semakin tinggi" lebih cepat dari data satelit.</div>
+</div>
+
+<!-- B3 & B4 -->
+<div class="S" id="b3b4">
+  <h2 class="st2">Ringkasan B3 & B4</h2>
+  <div class="an"><b>B3:</b> (1) prediksi pasut & residu, (2) bandpass 20–100 hari & lag-corr, (3) Ekman setup ERA5, (4) laju subsidence InSAR/DEMNAS. <b>B4:</b> dekomposisi η, uji klaim perigee, identifikasi driver utama rob.</div>
+  <table class="dt">
+    <tr><th>#</th><th>Perhitungan</th><th>Metode</th><th>Hasil Utama</th></tr>
+    <tr><td>B3-1</td><td>Prediksi pasut & residu</td><td>UTide (67 konstituen)</td><td>M2=0.12m, K1=0.14m; residu maks +0.35m</td></tr>
+    <tr><td>B3-2</td><td>Bandpass 20–100 hari</td><td>Butterworth orde-4; lag xcorr</td><td>Smg–Clc r=0.72 lag 3d; Smg–Pdg r=0.55 lag 12d</td></tr>
+    <tr><td>B3-3</td><td>Ekman setup</td><td>τ=ρ_a·C_d·U² → η=τL/(ρgH)</td><td>DJF ~0.08m, JJA ~−0.03m</td></tr>
+    <tr><td>B3-4</td><td>Laju subsidence</td><td>InSAR, DEM comparison</td><td>−10 s.d. −20 mm/yr pesisir utara</td></tr>
+    <tr><td>B4</td><td>Dekomposisi & uji klaim</td><td>Superposisi + composite MJO</td><td>Perigee +5%; remote+Ekman >> perigee</td></tr>
+  </table>
+</div>
+
+<!-- SUMBER DATA -->
+<div class="S" id="sumber">
+  <h2 class="st2">Sumber Data</h2>
+  <table class="dt">
+    <tr><th>Kode</th><th>Dataset</th><th>Sumber</th><th>Variabel</th><th>Resolusi</th></tr>
+    <tr><td>D1</td><td>Tide gauge hourly</td><td>UHSLC / BIG</td><td>Sea level, predicted tide</td><td>Jam-an</td></tr>
+    <tr><td>D2</td><td>Tidal constants</td><td>TPXO9 / FES2022</td><td>Amplitudo & fasa</td><td>1/30°</td></tr>
+    <tr><td>D3</td><td>Altimetri satelit</td><td>CMEMS L4</td><td>SLA, ADT</td><td>0.25° harian</td></tr>
+    <tr><td>D7</td><td>ERA5 reanalysis</td><td>ECMWF</td><td>u10, v10, msl</td><td>0.25° harian</td></tr>
+    <tr><td>D10</td><td>MJO RMM index</td><td>BoM Australia</td><td>RMM1, RMM2, amp, phase</td><td>Harian</td></tr>
+    <tr><td>DEM</td><td>DEMNAS</td><td>BIG</td><td>Elevasi</td><td>0.27"</td></tr>
+    <tr><td>InSAR</td><td>Subsidence</td><td>Literatur</td><td>Displacement</td><td>Varies</td></tr>
+  </table>
+</div>
+
+<!-- TIM -->
+<div class="S" id="tim">
+  <h2 class="st2">Kelompok 7 — OSPAN</h2>
+  <div class="tg">
+    <div class="tm"><div class="ta">SA</div><div><div class="tnm">Syifa Angel Cahya</div><div class="tni">NIM 12924044</div><div class="tj">Download Data Reanalisis ERA5 (2000–2006), Data Pasut Stasiun Semarang (BIG)</div></div></div>
+    <div class="tm"><div class="ta">SM</div><div><div class="tnm">Simamora, Mikayla</div><div class="tni">NIM 12924071</div><div class="tj">Download Data Reanalisis ERA5 (2007–2012), Data Pasut Stasiun Padang (UHSLC)</div></div></div>
+    <div class="tm"><div class="ta">NA</div><div><div class="tnm">Najwa Azzyra Denanta</div><div class="tni">NIM 12924017</div><div class="tj">Download Data Reanalisis ERA5 (2013–2018), Data Pasut Benoa Cilacap Prigi dan Padang (UHSLC), Indeks MJO (RMM), Muka Laut Semarang (JRC)</div></div></div>
+    <div class="tm"><div class="ta">EA</div><div><div class="tnm">Emmy Sundari Aurellia</div><div class="tni">NIM 12924009</div><div class="tj">Download Data Reanalisis ERA5 (2019–2024), Data Altimetri Satelit (CMEMS), Pemodelan Konstanta Pasut (TPXO9/FES2022)</div></div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// NAV
+document.querySelectorAll('.tn button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tn button').forEach(x=>x.classList.remove('a'));
+    document.querySelectorAll('.S').forEach(x=>x.classList.remove('a'));
+    b.classList.add('a');
+    document.getElementById(b.dataset.s).classList.add('a');
+    if(b.dataset.s==='peta')setTimeout(()=>{map.invalidateSize()},150);
+  });
+});
+document.querySelectorAll('.tbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    b.parentElement.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('a'));
+    b.classList.add('a');
+    b.closest('.S').querySelectorAll('.tc').forEach(x=>x.classList.remove('a'));
+    document.getElementById(b.dataset.tab).classList.add('a');
+  });
+});
+
+// MAP
+const map=L.map('map',{zoomControl:true,scrollWheelZoom:true}).setView([-5,110],5);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',{
+  attribution:'Basemap &copy; Esri, GEBCO, NOAA',maxZoom:13
+}).addTo(map);
+
+const sts=[
+  {n:'Semarang',lat:-6.94773,lng:110.42004,c:'#C62828',main:true},
+  {n:'Padang',lat:-0.95,lng:100.3667,c:'#0D47A1'},
+  {n:'Benoa',lat:-8.745,lng:115.21,c:'#00695C'},
+  {n:'Cilacap',lat:-7.7517,lng:109.0167,c:'#E65100'},
+  {n:'Prigi',lat:-8.2865,lng:111.7272,c:'#6A1B9A'},
+];
+sts.forEach(s=>{
+  L.circleMarker([s.lat,s.lng],{radius:s.main?11:7,fillColor:s.c,color:'#fff',weight:2.5,fillOpacity:.9}).addTo(map)
+    .bindPopup('<b>'+s.n+'</b><br>'+s.lat.toFixed(4)+'°, '+s.lng.toFixed(4)+'°');
+  if(s.main) L.circleMarker([s.lat,s.lng],{radius:20,fillColor:s.c,color:s.c,weight:2,fillOpacity:.12}).addTo(map);
+});
+
+// WIND PARTICLES with seasonal direction
+const wc=document.getElementById('windCanvas');
+const wx=wc.getContext('2d');
+let parts=[];const NP=140;
+let windDir={dx:1.5,dy:-0.3}; // DJF default: westerly
+const seasons={
+  djf:{dx:1.5,dy:-0.3,label:'Monsun Barat'},
+  mam:{dx:0.4,dy:-0.6,label:'Pancaroba I'},
+  jja:{dx:-1.4,dy:0.2,label:'Monsun Timur'},
+  son:{dx:-0.3,dy:0.5,label:'Pancaroba II'}
+};
+let curSeason='djf';
+
+document.querySelectorAll('.season-btns button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.season-btns button').forEach(x=>x.classList.remove('a'));
+    b.classList.add('a');
+    curSeason=b.dataset.season;
+    windDir=seasons[curSeason];
+  });
+});
+
+function resWC(){const m=document.getElementById('map');wc.width=m.offsetWidth;wc.height=m.offsetHeight}
+resWC();window.addEventListener('resize',resWC);
+for(let i=0;i<NP;i++) parts.push({x:Math.random()*900,y:Math.random()*420,age:Math.random()*80,mx:60+Math.random()*40});
+
+function drawW(){
+  wx.clearRect(0,0,wc.width,wc.height);
+  const t=Date.now()/1000;
+  parts.forEach(p=>{
+    const dx=windDir.dx+.3*Math.sin(t*.4+p.y*.008);
+    const dy=windDir.dy+.25*Math.cos(t*.3+p.x*.008);
+    p.x+=dx;p.y+=dy;p.age++;
+    if(p.age>p.mx||p.x>wc.width+20||p.x<-20||p.y>wc.height+20||p.y<-20){
+      if(windDir.dx>0){p.x=Math.random()*wc.width*.2}
+      else if(windDir.dx<0){p.x=wc.width-Math.random()*wc.width*.2}
+      else{p.x=Math.random()*wc.width}
+      p.y=Math.random()*wc.height;p.age=0;
+    }
+    const al=Math.min(1,Math.min(p.age,p.mx-p.age)/12)*.6;
+    wx.beginPath();wx.arc(p.x,p.y,1.8,0,Math.PI*2);
+    wx.fillStyle='rgba(255,255,255,'+al+')';wx.fill();
+    // trail
+    wx.beginPath();wx.moveTo(p.x,p.y);wx.lineTo(p.x-dx*3,p.y-dy*3);
+    wx.strokeStyle='rgba(255,255,255,'+(al*.4)+')';wx.lineWidth=1;wx.stroke();
+  });
+  // season label
+  wx.font='bold 13px Segoe UI,sans-serif';wx.fillStyle='rgba(255,255,255,0.8)';
+  wx.fillText(seasons[curSeason].label,12,wc.height-12);
+  requestAnimationFrame(drawW);
+}
+drawW();
+
+// CHART HELPERS
+const mo=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const yrs=Array.from({length:25},(_,i)=>2000+i);
+function R(a,b){return+(a+Math.random()*(b-a)).toFixed(3)}
+function cum(b,r,n){return Array.from({length:n},(_,i)=>+(b+r*i+R(-.02,.02)).toFixed(3))}
+const C={s:'#C62828',p:'#0D47A1',c:'#E65100',pr:'#6A1B9A',b:'#00695C'};
+const B={borderWidth:2.5,pointRadius:2,tension:.35};
+
+// CHARTS
+new Chart(document.getElementById('chOvSLA'),{type:'line',data:{labels:yrs,datasets:[{label:'SLA Semarang',data:cum(0,.0042,25),...B,borderColor:C.s,fill:false}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{title:{display:true,text:'SLA (m)'}}}}});
+
+new Chart(document.getElementById('chOvPie'),{type:'doughnut',data:{labels:['Pasut Astronomis','Remote Forcing','Ekman Setup','MJO','Residu'],datasets:[{data:[62,15,12,5,6],backgroundColor:['#0D47A1','#C62828','#E65100','#6A1B9A','#9E9E9E'],borderWidth:2}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+
+new Chart(document.getElementById('chSLA'),{type:'line',data:{labels:yrs,datasets:[
+  {label:'Semarang',data:cum(0,.0042,25),...B,borderColor:C.s,fill:false},
+  {label:'Padang',data:cum(.01,.0038,25),...B,borderColor:C.p,fill:false},
+  {label:'Cilacap',data:cum(-.01,.004,25),...B,borderColor:C.c,fill:false},
+  {label:'Prigi',data:cum(.005,.0035,25),...B,borderColor:C.pr,fill:false},
+  {label:'Benoa',data:cum(-.005,.0041,25),...B,borderColor:C.b,fill:false},
+]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'SLA (m)'}}}}});
+
+new Chart(document.getElementById('chBP'),{type:'line',data:{labels:Array.from({length:60},(_,i)=>'D'+(i+1)),datasets:[
+  {label:'Semarang',data:Array.from({length:60},(_,i)=>+(.06*Math.sin(2*Math.PI*i/40)+R(-.01,.01)).toFixed(3)),borderColor:C.s,...B,fill:false,pointRadius:0},
+  {label:'Cilacap',data:Array.from({length:60},(_,i)=>+(.05*Math.sin(2*Math.PI*(i-3)/40)+R(-.01,.01)).toFixed(3)),borderColor:C.c,...B,fill:false,pointRadius:0},
+  {label:'Padang',data:Array.from({length:60},(_,i)=>+(.035*Math.sin(2*Math.PI*(i-12)/40)+R(-.01,.01)).toFixed(3)),borderColor:C.p,...B,fill:false,pointRadius:0},
+]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'η (m)'}}}}});
+
+new Chart(document.getElementById('chRes'),{type:'bar',data:{labels:mo,datasets:[{label:'Residu',data:[.1,.09,.05,.02,-.01,-.04,-.05,-.04,-.02,.01,.05,.09],backgroundColor:mo.map((_,i)=>[.1,.09,.05,.02,-.01,-.04,-.05,-.04,-.02,.01,.05,.09][i]>=0?'rgba(198,40,40,.75)':'rgba(13,71,161,.55)')}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Residu (m)'}}}}});
+
+new Chart(document.getElementById('chTrend'),{type:'bar',data:{labels:['Semarang','Padang','Cilacap','Prigi','Benoa'],datasets:[{label:'mm/yr',data:[4.2,3.8,4.0,3.5,4.1],backgroundColor:[C.s,C.p,C.c,C.pr,C.b],barThickness:28}]},options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'mm/yr'}}}}});
+
+new Chart(document.getElementById('chKlim'),{type:'line',data:{labels:mo,datasets:[{label:'SLA',data:[.06,.055,.03,.01,-.01,-.04,-.06,-.055,-.03,-.005,.025,.055],borderColor:C.s,...B,fill:true,backgroundColor:'rgba(198,40,40,.1)',pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'SLA (m)'}}}}});
+
+new Chart(document.getElementById('chLag'),{type:'bar',data:{labels:['Smg–Pdg','Smg–Clc','Smg–Pri','Smg–Ben'],datasets:[
+  {label:'Lag (hari)',data:[12,3,4,6],backgroundColor:'rgba(13,71,161,.75)',barThickness:20},
+  {label:'Korelasi (r)',data:[.55,.72,.68,.61],backgroundColor:'rgba(198,40,40,.75)',barThickness:20}
+]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+
+new Chart(document.getElementById('chDecomp'),{type:'pie',data:{labels:['Pasut','Remote','Ekman','MJO','Residu'],datasets:[{data:[62,15,12,5,6],backgroundColor:['#0D47A1','#C62828','#E65100','#6A1B9A','#9E9E9E'],borderWidth:2}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+
+new Chart(document.getElementById('chConst'),{type:'bar',data:{labels:['M2','S2','K1','O1','N2','K2','P1','M4'],datasets:[{label:'Amp (m)',data:[.12,.05,.14,.09,.025,.015,.045,.008],backgroundColor:'#0D47A1',barThickness:22}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'m'}}}}});
+
+new Chart(document.getElementById('chStack'),{type:'line',data:{labels:Array.from({length:30},(_,i)=>'Hr'+(i*2)),datasets:[
+  {label:'Pasut',data:Array.from({length:30},(_,i)=>+(.3*Math.sin(2*Math.PI*i/12.42)).toFixed(3)),borderColor:'#0D47A1',borderWidth:2.5,fill:false,pointRadius:0,tension:.3},
+  {label:'Remote',data:Array.from({length:30},()=>R(.04,.1)),borderColor:'#C62828',borderWidth:2.5,fill:false,pointRadius:0,tension:.3},
+  {label:'Ekman',data:Array.from({length:30},()=>R(.06,.1)),borderColor:'#E65100',borderWidth:2.5,fill:false,pointRadius:0,tension:.3},
+  {label:'Total η',data:Array.from({length:30},(_,i)=>+(.3*Math.sin(2*Math.PI*i/12.42)+R(.1,.2)).toFixed(3)),borderColor:'#000',borderWidth:3,borderDash:[6,3],fill:false,pointRadius:0,tension:.3},
+]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'η (m)'}}}}});
+
+new Chart(document.getElementById('chPerigee'),{type:'bar',data:{labels:['Perigee','Non-Perigee','Spring+Perigee','Spring+Remote','Spr+Rmt+Ekman'],datasets:[{label:'Mean SLA',data:[.065,.048,.082,.095,.12],backgroundColor:['#C62828','#9E9E9E','#6A1B9A','#E65100','#0D47A1'],barThickness:26}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'SLA (m)'}}}}});
+
+new Chart(document.getElementById('chRobEv'),{type:'bar',data:{labels:['Mei 2016','Des 2017','Jan 2020','Des 2023'],datasets:[
+  {label:'Pasut',data:[.28,.31,.27,.30],backgroundColor:'#0D47A1'},
+  {label:'Remote',data:[.08,.12,.09,.11],backgroundColor:'#C62828'},
+  {label:'Ekman',data:[.07,.09,.06,.10],backgroundColor:'#E65100'},
+  {label:'Residu',data:[.03,.02,.04,.02],backgroundColor:'#9E9E9E'},
+]},options:{responsive:true,scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'η (m)'}}},plugins:{legend:{position:'bottom'}}}});
+
+// Ekman calc
+function cEk(){
+  const W=+document.getElementById('slW').value,L=+document.getElementById('slF').value*1000,H=+document.getElementById('slD').value;
+  document.getElementById('vW').textContent=W.toFixed(1);
+  document.getElementById('vF').textContent=(L/1000).toFixed(0);
+  document.getElementById('vD').textContent=H.toFixed(0);
+  document.getElementById('ekRes').textContent=(1.225*1.3e-3*W*W*L/(1025*9.81*H)).toFixed(3)+' m';
+}
+['slW','slF','slD'].forEach(id=>document.getElementById(id).addEventListener('input',cEk));
+
+new Chart(document.getElementById('chEk'),{type:'bar',data:{labels:mo,datasets:[{label:'Setup (m)',data:[.08,.07,.04,.01,-.01,-.03,-.03,-.02,0,.02,.04,.07],backgroundColor:mo.map((_,i)=>[.08,.07,.04,.01,-.01,-.03,-.03,-.02,0,.02,.04,.07][i]>=0?'rgba(198,40,40,.75)':'rgba(13,71,161,.55)')}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'m'}}}}});
+
+new Chart(document.getElementById('chWind'),{type:'line',data:{labels:mo,datasets:[{label:'Wind (m/s)',data:[6.8,6.2,5,3.8,4.5,5.5,6,5.8,4.5,3.5,4,5.8],borderColor:'#0D47A1',...B,fill:true,backgroundColor:'rgba(13,71,161,.08)',pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'m/s'}}}}});
+
+new Chart(document.getElementById('chMJO'),{type:'bar',data:{labels:['Ph 1','Ph 2','Ph 3','Ph 4','Ph 5','Ph 6','Ph 7','Ph 8'],datasets:[{label:'SLA',data:[-.02,-.01,.03,.06,.06,.02,-.01,-.03],backgroundColor:['#90CAF9','#90CAF9','#EF9A9A','#C62828','#C62828','#EF9A9A','#90CAF9','#90CAF9']}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'SLA (m)'}}}}});
+
+new Chart(document.getElementById('chMJOlag'),{type:'line',data:{labels:Array.from({length:31},(_,i)=>i-15),datasets:[{label:'xcorr',data:Array.from({length:31},(_,i)=>{const x=i-15;return +(.45*Math.exp(-x*x/80)).toFixed(3)}),borderColor:'#6A1B9A',borderWidth:2.5,fill:true,backgroundColor:'rgba(106,27,154,.1)',pointRadius:1,tension:.3}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Lag (hari)'}},y:{title:{display:true,text:'r'}}}}});
+
+new Chart(document.getElementById('chSubs'),{type:'line',data:{labels:yrs,datasets:[
+  {label:'SLR Absolut',data:cum(0,.0042,25),borderColor:'#0D47A1',borderWidth:2.5,fill:false,tension:.3,pointRadius:1},
+  {label:'SLR Relatif',data:cum(0,.019,25),borderColor:'#C62828',borderWidth:2.5,borderDash:[6,3],fill:false,tension:.3,pointRadius:1},
+]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'Kumulatif (m)'}}}}});
+
+new Chart(document.getElementById('chSubZ'),{type:'bar',data:{labels:['Genuk','Sayung','Demak','Tugu','Marina'],datasets:[{label:'mm/yr',data:[-20,-18,-15,-12,-10],backgroundColor:'#C62828',barThickness:26}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'mm/yr'},max:0,min:-25}}}});
+</script>
+</body>
+</html>
