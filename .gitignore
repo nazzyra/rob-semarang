@@ -1,0 +1,10 @@
+# File data besar — taruh di Google Drive/Zenodo, link di README
+data/nc/*.nc
+data/altimetri/*.nc
+data/raw/*.tif
+data/raw/*.zip
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
