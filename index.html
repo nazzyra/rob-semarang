@@ -513,7 +513,13 @@ footer {
       </select>
       <button id="btnStations" class="active" onclick="toggleLayer('stations')">📍 Stasiun</button>
       <button id="btnSLAGrid" onclick="toggleLayer('slagrid')">🟦 Grid SLA</button>
-      <button id="btnWindOverlay" onclick="toggleLayer('wind')">💨 Angin DJF</button>
+      <button id="btnWindOverlay" onclick="toggleLayer('wind')">💨 Angin</button>
+      <select id="windSeasonSelect" onchange="changeWindSeason(this.value)" style="display:none">
+        <option value="DJF">DJF (Barat)</option>
+        <option value="MAM">MAM (Transisi)</option>
+        <option value="JJA">JJA (Timur)</option>
+        <option value="SON">SON (Transisi)</option>
+      </select>
     </div>
     <div id="map"></div>
   </div>
@@ -1270,24 +1276,34 @@ function buildWindOverlay(season) {
   windLayer.clearLayers();
   var wd = DATA.wind_seasonal[season]; if (!wd) return;
   for (var i=0; i<wd.lats.length; i++) {
-    for (var j=0; j<wd.lons.length; j+=2) {
+    for (var j=0; j<wd.lons.length; j++) {
       var u=wd.u[i][j], v=wd.v[i][j], spd=Math.sqrt(u*u+v*v);
-      if (spd<0.3) continue;
-      var sc=Math.min(spd*0.08, 0.5);
-      var lat0=wd.lats[i], lon0=wd.lons[j];
-      var lat1=lat0+v/spd*sc, lon1=lon0+u/spd*sc;
-      var col = spd>5?'#ef4444':spd>3?'#f59e0b':'#60a5fa';
-      var wt = spd>5?3:2;
-      // shaft
-      L.polyline([[lat0,lon0],[lat1,lon1]],{color:col,weight:wt,opacity:0.85})
-        .bindPopup('<b>'+season+'</b><br>u = '+u.toFixed(1)+' m/s, v = '+v.toFixed(1)+' m/s<br>Kecepatan: '+spd.toFixed(1)+' m/s').addTo(windLayer);
-      // arrowhead
-      var aLen=sc*0.35, dir=Math.atan2(lat1-lat0,lon1-lon0);
-      var a1Lat=lat1-aLen*Math.cos(dir-0.5), a1Lon=lon1-aLen*Math.sin(dir-0.5);
-      var a2Lat=lat1-aLen*Math.cos(dir+0.5), a2Lon=lon1-aLen*Math.sin(dir+0.5);
-      L.polyline([[a1Lat,a1Lon],[lat1,lon1],[a2Lat,a2Lon]],{color:col,weight:wt,opacity:0.85}).addTo(windLayer);
+      if (spd<0.2) continue;
+      // angle: 0=east, 90=north; CSS rotate: 0=up, clockwise
+      var angleDeg = -(Math.atan2(v,u)*180/Math.PI) + 90;
+      var col = spd>5?'#ef4444':spd>3?'#f59e0b':'#22d3ee';
+      var sz = Math.min(8+spd*3, 28);
+      var svgArrow = '<svg xmlns="http://www.w3.org/2000/svg" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24">'
+        +'<path d="M12 2 L16 10 L13 9 L13 22 L11 22 L11 9 L8 10 Z" fill="'+col+'" opacity="0.9" stroke="#000" stroke-width="0.5"/></svg>';
+      var icon = L.divIcon({
+        html:'<div style="transform:rotate('+angleDeg.toFixed(0)+'deg);width:'+sz+'px;height:'+sz+'px">'+svgArrow+'</div>',
+        iconSize:[sz,sz], iconAnchor:[sz/2,sz/2], className:''
+      });
+      L.marker([wd.lats[i],wd.lons[j]],{icon:icon})
+        .bindPopup('<b>Angin '+season+'</b><br>Lokasi: '+wd.lats[i].toFixed(1)+'°S, '+wd.lons[j].toFixed(1)+'°E<br>u = '+u.toFixed(1)+' m/s, v = '+v.toFixed(1)+' m/s<br>Kecepatan: '+spd.toFixed(1)+' m/s')
+        .addTo(windLayer);
     }
   }
+}
+
+function changeWindSeason(season) {
+  buildWindOverlay(season);
+  // also update the separate Plotly wind chart if visible
+  if (typeof initWind === 'function') initWind(season);
+  document.querySelectorAll('#wind-tabs button').forEach(function(b){b.classList.remove('active')});
+  var labels = {DJF:0, MAM:1, JJA:2, SON:3};
+  var btns = document.querySelectorAll('#wind-tabs button');
+  if (btns[labels[season]]) btns[labels[season]].classList.add('active');
 }
 
 function toggleLayer(name) {
@@ -1300,8 +1316,9 @@ function toggleLayer(name) {
     if (btn.classList.contains('active')) { map.removeLayer(slaGridLayer); btn.classList.remove('active'); }
     else { slaGridLayer.addTo(map); btn.classList.add('active'); }
   } else {
-    if (btn.classList.contains('active')) { map.removeLayer(windLayer); btn.classList.remove('active'); }
-    else { windLayer.addTo(map); btn.classList.add('active'); }
+    var wsel = document.getElementById('windSeasonSelect');
+    if (btn.classList.contains('active')) { map.removeLayer(windLayer); btn.classList.remove('active'); wsel.style.display='none'; }
+    else { windLayer.addTo(map); btn.classList.add('active'); wsel.style.display='inline-block'; }
   }
 }
 
