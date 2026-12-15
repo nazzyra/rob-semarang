@@ -1,8 +1,11 @@
-# File data besar — taruh di Google Drive/Zenodo, link di README
-data/nc/*.nc
+# Data besar — jangan upload ke GitHub
 data/altimetri/*.nc
-data/raw/*.tif
-data/raw/*.zip
+data/processed/*.nc
+data/nc/*.nc
+*.nc
+
+# Tapi UPLOAD data web (kecil, dibutuhkan website)
+!data/web/
 
 # Python
 __pycache__/
