@@ -1269,14 +1269,23 @@ function initMap() {
 function buildWindOverlay(season) {
   windLayer.clearLayers();
   var wd = DATA.wind_seasonal[season]; if (!wd) return;
-  for (var i=0; i<wd.lats.length; i+=2) {
+  for (var i=0; i<wd.lats.length; i++) {
     for (var j=0; j<wd.lons.length; j+=2) {
       var u=wd.u[i][j], v=wd.v[i][j], spd=Math.sqrt(u*u+v*v);
-      if (spd<0.5) continue;
-      var sc=Math.min(spd*0.04,0.3), ang=Math.atan2(v,u);
-      L.polyline([[wd.lats[i],wd.lons[j]],[wd.lats[i]+sc*Math.sin(ang),wd.lons[j]+sc*Math.cos(ang)]],
-        { color: spd>5?'#ef4444':spd>3?'#f59e0b':'#3b82f6', weight:2, opacity:0.7 }
-      ).bindPopup(season+': u='+u.toFixed(1)+' m/s, v='+v.toFixed(1)+' m/s<br>Kecepatan: '+spd.toFixed(1)+' m/s').addTo(windLayer);
+      if (spd<0.3) continue;
+      var sc=Math.min(spd*0.08, 0.5);
+      var lat0=wd.lats[i], lon0=wd.lons[j];
+      var lat1=lat0+v/spd*sc, lon1=lon0+u/spd*sc;
+      var col = spd>5?'#ef4444':spd>3?'#f59e0b':'#60a5fa';
+      var wt = spd>5?3:2;
+      // shaft
+      L.polyline([[lat0,lon0],[lat1,lon1]],{color:col,weight:wt,opacity:0.85})
+        .bindPopup('<b>'+season+'</b><br>u = '+u.toFixed(1)+' m/s, v = '+v.toFixed(1)+' m/s<br>Kecepatan: '+spd.toFixed(1)+' m/s').addTo(windLayer);
+      // arrowhead
+      var aLen=sc*0.35, dir=Math.atan2(lat1-lat0,lon1-lon0);
+      var a1Lat=lat1-aLen*Math.cos(dir-0.5), a1Lon=lon1-aLen*Math.sin(dir-0.5);
+      var a2Lat=lat1-aLen*Math.cos(dir+0.5), a2Lon=lon1-aLen*Math.sin(dir+0.5);
+      L.polyline([[a1Lat,a1Lon],[lat1,lon1],[a2Lat,a2Lon]],{color:col,weight:wt,opacity:0.85}).addTo(windLayer);
     }
   }
 }
