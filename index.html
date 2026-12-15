@@ -17,6 +17,16 @@
   --shadow:0 2px 8px rgba(0,0,0,.08);
 }
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+section{scroll-margin-top:20px}
+
+/* TEAM */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.team-card{background:var(--card);border-radius:14px;padding:28px 24px;text-align:center;box-shadow:var(--shadow);border-top:4px solid var(--accent);transition:transform .2s,box-shadow .2s}
+.team-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.team-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#fff;letter-spacing:1px}
+.team-name{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.team-nim{font-size:0.82rem;font-weight:700;color:var(--text-light);margin-bottom:10px}
+.team-role{font-size:0.78rem;color:var(--text-light);line-height:1.5}
 
 /* SIDEBAR */
 .sidebar{width:260px;background:var(--sidebar);color:#fff;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s}
@@ -111,6 +121,7 @@ section h3{font-size:1.1rem;font-weight:600;color:var(--text);margin:20px 0 10px
     <li><a href="#subsidence" data-section="subsidence">Subsidence</a></li>
     <li><a href="#kesimpulan" data-section="kesimpulan">Kesimpulan B3 &amp; B4</a></li>
     <li><a href="#sumber" data-section="sumber">Sumber Data</a></li>
+    <li><a href="#tim" data-section="tim">Tim Kelompok 7</a></li>
   </ul>
 </nav>
 
@@ -219,6 +230,43 @@ section h3{font-size:1.1rem;font-weight:600;color:var(--text);margin:20px 0 10px
   <div id="sources-list"></div>
 </section>
 
+<!-- ==================== TIM KELOMPOK 7 ==================== -->
+<section id="tim">
+  <h2>Tim Kelompok 7</h2>
+  <p class="section-desc">Anggota kelompok dan kontribusi masing-masing dalam pengerjaan Tugas Besar OSPAN.</p>
+  <div class="team-grid">
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,#0077b6,#00b4d8);">NA</div>
+      <div class="team-name">Najwa Azzyra Denanta</div>
+      <div class="team-nim">NIM 12924017</div>
+      <div class="team-role">Download Data Reanalisis ERA5 (2013–2018), Data Pasut Benoa, Cilacap, Prigi (UHSLC), Indeks MJO (RMM), Pengolahan Seluruh Data & Pembuatan Repository GitHub</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,#e76f51,#f4a261);">EA</div>
+      <div class="team-name">Emmy Sundari Aurellia</div>
+      <div class="team-nim">NIM 12924009</div>
+      <div class="team-role">Download Data Reanalisis ERA5 (2019–2024), Data Altimetri Satelit (CMEMS), Pemodelan Konstanta Pasut (TPXO9/FES2022)</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,#2a9d8f,#52b788);">SA</div>
+      <div class="team-name">Syifa Angel Cahya</div>
+      <div class="team-nim">NIM 12924044</div>
+      <div class="team-role">Download Data Reanalisis ERA5 (2000–2006), Data Pasut Stasiun Semarang (BIG)</div>
+    </div>
+
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,#9b5de5,#c77dff);">MS</div>
+      <div class="team-name">Simamora, Mikayla</div>
+      <div class="team-nim">NIM 12924071</div>
+      <div class="team-role">Download Data Reanalisis ERA5 (2007–2012), Data Pasut Stasiun Padang (UHSLC)</div>
+    </div>
+
+  </div>
+</section>
+
 </main>
 
 <script>
@@ -242,7 +290,7 @@ const PLOTLY_LAYOUT = {
   yaxis: { gridcolor: '#e0e6ed', zerolinecolor: '#ccc' },
 };
 
-const PLOTLY_CONFIG = { responsive: true, displayModeBar: false };
+const PLOTLY_CONFIG = { responsive: true, displayModeBar: true, modeBarButtonsToRemove: ['lasso2d','select2d'], displaylogo: false };
 
 // ============================================================
 // LOAD DATA
@@ -309,9 +357,14 @@ function renderSummaryCards() {
 // 2. MAP
 // ============================================================
 function renderMap() {
-  map = L.map('map').setView([-5, 110], 5);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '© CartoDB © OSM', maxZoom: 18
+  map = L.map('map').setView([-6.5, 110], 6);
+  // Esri Ocean Basemap (batimetri — cocok untuk oseanografi)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Basemap © Esri, GEBCO, NOAA', maxZoom: 13
+  }).addTo(map);
+  // Label overlay (nama kota, laut, negara)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 13
   }).addTo(map);
 
   // Station markers
@@ -413,6 +466,7 @@ function renderTimeseries(tab) {
 
     Plotly.newPlot(el, traces, {
       ...PLOTLY_LAYOUT, title: 'SLA Altimetri — 5 Stasiun',
+      xaxis: { ...PLOTLY_LAYOUT.xaxis, type: 'date', rangeslider: { visible: true } },
       yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'SLA (mm)' },
     }, PLOTLY_CONFIG);
 
@@ -422,11 +476,12 @@ function renderTimeseries(tab) {
 
     Plotly.newPlot(el, [{
       x: bp.dates, y: bp.values, type: 'scatter', mode: 'lines',
+      fill: 'tozeroy', fillcolor: 'rgba(231,111,81,0.12)',
       line: { color: COLORS.coral, width: 1.5 }, name: 'Bandpass 20–100 hari'
     }], {
       ...PLOTLY_LAYOUT, title: `Filter Bandpass 20–100 Hari (kontribusi ${bp.pct_contribution}% variansi)`,
+      xaxis: { ...PLOTLY_LAYOUT.xaxis, type: 'date', rangeslider: { visible: true } },
       yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'η (mm)' },
-      shapes: [{ type: 'line', x0: bp.dates[0], x1: bp.dates[bp.dates.length-1], y0: 0, y1: 0, line: { color: '#999', dash: 'dot' } }],
     }, PLOTLY_CONFIG);
 
   } else if (tab === 'trend') {
@@ -452,6 +507,7 @@ function renderTimeseries(tab) {
 
     Plotly.newPlot(el, traces, {
       ...PLOTLY_LAYOUT, title: 'Tren Sea Level Rise — Stasiun',
+      xaxis: { ...PLOTLY_LAYOUT.xaxis, rangeslider: { visible: true } },
       yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Sea Level (mm)' },
     }, PLOTLY_CONFIG);
 
