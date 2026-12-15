@@ -3,778 +3,1514 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rob Semarang Dashboard — Kelompok 7 OSPAN 2024</title>
+<title>Rob Semarang Dashboard — Kelompok 7 OSPAN ITB 2026</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#f5f7fa;--sidebar:#0d1b2a;--sidebar-hover:#1b2838;
-  --primary:#1b4965;--accent:#00897b;--coral:#e76f51;--gold:#f4a261;
-  --card:#fff;--text:#2d3436;--text-light:#636e72;--border:#e0e6ed;
-  --shadow:0 2px 8px rgba(0,0,0,.08);
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-card: #1a2332;
+  --bg-card-hover: #1f2b3d;
+  --accent: #3b82f6;
+  --accent-light: #60a5fa;
+  --accent-dark: #2563eb;
+  --green: #10b981;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --purple: #8b5cf6;
+  --cyan: #06b6d4;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: #1e293b;
+  --border-light: #334155;
 }
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
-section{scroll-margin-top:20px}
-
-/* TEAM */
-.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
-.team-card{background:var(--card);border-radius:14px;padding:28px 24px;text-align:center;box-shadow:var(--shadow);border-top:4px solid var(--accent);transition:transform .2s,box-shadow .2s}
-.team-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.team-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#fff;letter-spacing:1px}
-.team-name{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
-.team-nim{font-size:0.82rem;font-weight:700;color:var(--text-light);margin-bottom:10px}
-.team-role{font-size:0.78rem;color:var(--text-light);line-height:1.5}
-
-/* SIDEBAR */
-.sidebar{width:260px;background:var(--sidebar);color:#fff;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s}
-.sidebar-header{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
-.sidebar-header h1{font-size:1.3rem;font-weight:700;letter-spacing:-.5px}
-.sidebar-header p{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:4px}
-.nav-links{list-style:none;padding:12px 0}
-.nav-links li a{display:block;padding:10px 20px;color:rgba(255,255,255,.7);text-decoration:none;font-size:.85rem;transition:all .2s;border-left:3px solid transparent}
-.nav-links li a:hover,.nav-links li a.active{background:var(--sidebar-hover);color:#fff;border-left-color:var(--accent)}
-
-/* MAIN */
-.content{margin-left:260px;flex:1;padding:32px 40px;max-width:1200px}
-section{margin-bottom:48px}
-section h2{font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:8px;padding-bottom:8px;border-bottom:2px solid var(--accent)}
-section h3{font-size:1.1rem;font-weight:600;color:var(--text);margin:20px 0 10px}
-.section-desc{color:var(--text-light);font-size:.9rem;margin-bottom:20px;line-height:1.5}
-
-/* CARDS */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:20px 0}
-.card{background:var(--card);border-radius:12px;padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--accent)}
-.card.coral{border-left-color:var(--coral)}
-.card.gold{border-left-color:var(--gold)}
-.card.primary{border-left-color:var(--primary)}
-.card-label{font-size:.75rem;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
-.card-value{font-size:1.6rem;font-weight:700;margin:6px 0 2px;color:var(--text)}
-.card-unit{font-size:.8rem;color:var(--text-light)}
-
-/* CHART CONTAINER */
-.chart-box{background:var(--card);border-radius:12px;padding:20px;box-shadow:var(--shadow);margin:16px 0}
-.chart-box .plotly-graph-div{width:100%!important}
-
-/* TABS */
-.tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
-.tab-btn{padding:8px 16px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font-size:.82rem;font-family:inherit;transition:all .2s}
-.tab-btn:hover{background:#e8f4f8}
-.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.tab-content{display:none}
-.tab-content.active{display:block}
-
-/* MAP */
-#map{height:450px;border-radius:12px;box-shadow:var(--shadow)}
-
-/* TABLE */
-.data-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
-.data-table th{background:var(--primary);color:#fff;padding:12px 16px;text-align:left;font-size:.82rem;font-weight:600}
-.data-table td{padding:10px 16px;border-bottom:1px solid var(--border);font-size:.85rem}
-.data-table tr:last-child td{border-bottom:none}
-.data-table tr:nth-child(even){background:#f8f9fa}
-
-/* VERDICT */
-.verdict{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border-radius:12px;padding:24px;margin:20px 0}
-.verdict h3{color:#fff;margin-bottom:12px;font-size:1.1rem}
-.verdict p{line-height:1.6;font-size:.92rem;opacity:.95}
-
-/* LOADING */
-.loading{text-align:center;padding:60px;color:var(--text-light)}
-.loading .spinner{width:40px;height:40px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* MOBILE */
-.hamburger{display:none;position:fixed;top:12px;left:12px;z-index:200;background:var(--sidebar);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:1.2rem;cursor:pointer}
-@media(max-width:768px){
-  .sidebar{transform:translateX(-100%)}
-  .sidebar.open{transform:translateX(0)}
-  .hamburger{display:block}
-  .content{margin-left:0;padding:20px 16px;padding-top:56px}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
 }
 
-/* SOURCE METADATA */
-.source-item{background:var(--card);border-radius:8px;padding:16px;margin:8px 0;box-shadow:var(--shadow)}
-.source-item h4{color:var(--primary);font-size:.9rem;margin-bottom:6px}
-.source-item p{font-size:.82rem;color:var(--text-light);line-height:1.5}
+/* ===== NAVBAR ===== */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(10,14,23,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; height: 56px;
+}
+.navbar-brand {
+  font-weight: 700; font-size: 16px;
+  color: var(--accent-light);
+  margin-right: 32px;
+  white-space: nowrap;
+}
+.navbar-brand span { color: var(--text-muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+.nav-links {
+  display: flex; gap: 4px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text-primary);
+  background: var(--bg-card);
+}
+
+/* ===== HERO ===== */
+.hero {
+  margin-top: 56px;
+  padding: 48px 24px 32px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+.hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.hero h1 .highlight { color: var(--accent-light); }
+.hero .subtitle { color: var(--text-secondary); font-size: 15px; max-width: 750px; margin: 0 auto 16px; }
+.hero .meta { color: var(--text-muted); font-size: 13px; }
+
+/* ===== LAYOUT ===== */
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+section {
+  padding: 40px 0;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 72px;
+}
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 24px;
+}
+.section-header .icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.section-header h2 { font-size: 20px; font-weight: 700; }
+.section-header p { color: var(--text-secondary); font-size: 14px; margin-top: 2px; }
+
+/* ===== STAT CARDS ===== */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-light);
+}
+.stat-card .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stat-card .value { font-size: 28px; font-weight: 700; }
+.stat-card .unit { font-size: 14px; color: var(--text-secondary); font-weight: 400; }
+.stat-card .desc { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.stat-card.blue .value { color: var(--accent-light); }
+.stat-card.green .value { color: var(--green); }
+.stat-card.red .value { color: var(--red); }
+.stat-card.orange .value { color: var(--orange); }
+.stat-card.purple .value { color: var(--purple); }
+.stat-card.cyan .value { color: var(--cyan); }
+
+/* ===== ANALYSIS BOX ===== */
+.analysis-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin: 20px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+.analysis-box strong { color: var(--text-primary); }
+.analysis-box .tag {
+  display: inline-block;
+  background: rgba(59,130,246,0.15);
+  color: var(--accent-light);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-right: 6px;
+}
+.analysis-box .tag.red { background: rgba(239,68,68,0.15); color: var(--red); }
+.analysis-box .tag.green { background: rgba(16,185,129,0.15); color: var(--green); }
+.analysis-box .tag.orange { background: rgba(245,158,11,0.15); color: var(--orange); }
+.analysis-box .tag.purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+
+/* ===== CHART CONTAINER ===== */
+.chart-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.chart-container .chart-title {
+  font-size: 15px; font-weight: 600; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.chart-container .chart-title .badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 4px;
+  background: rgba(59,130,246,0.15); color: var(--accent-light);
+  font-weight: 500;
+}
+.chart-plot { width: 100%; min-height: 350px; }
+
+/* ===== MAP ===== */
+.map-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.map-controls {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.map-controls select, .map-controls button {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.map-controls select:hover, .map-controls button:hover {
+  border-color: var(--accent);
+}
+.map-controls button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#map { height: 450px; }
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex; gap: 4px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+  overflow-x: auto;
+}
+.tabs button {
+  background: none; border: none;
+  color: var(--text-muted);
+  padding: 10px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tabs button:hover { color: var(--text-secondary); }
+.tabs button.active {
+  color: var(--accent-light);
+  border-bottom-color: var(--accent);
+}
+
+/* ===== DECOMPOSITION BAR ===== */
+.decomp-bar-wrapper { margin: 16px 0; }
+.decomp-bar {
+  display: flex; height: 40px; border-radius: 8px; overflow: hidden;
+  margin: 10px 0;
+}
+.decomp-bar div { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; }
+.decomp-legend {
+  display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px;
+}
+.decomp-legend span {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text-secondary);
+}
+.decomp-legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ===== TEAM ===== */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+.team-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.team-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.team-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: #fff;
+  margin: 0 auto 12px;
+}
+.team-card .name { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+.team-card .nim { font-weight: 700; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.team-card .contrib { font-size: 13px; color: var(--text-secondary); }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 32px 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+
+/* ===== TABLE ===== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.data-table th, .data-table td {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.data-table th {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.data-table td { color: var(--text-primary); }
+.data-table tr:hover td { background: var(--bg-card-hover); }
+
+/* ===== DATA SOURCE CARDS ===== */
+.source-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 18px 20px;
+  margin: 12px 0;
+}
+.source-card .source-id {
+  font-weight: 700; color: var(--accent-light); font-size: 14px; margin-bottom: 4px;
+}
+.source-card .source-name {
+  font-weight: 600; color: var(--text-primary); font-size: 15px; margin-bottom: 6px;
+}
+.source-card .source-detail {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+}
+.source-card .source-detail span {
+  display: inline-block; background: rgba(59,130,246,0.1); padding: 1px 6px; border-radius: 3px; margin: 2px 4px 2px 0; font-size: 12px; color: var(--accent-light);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .navbar { padding: 0 12px; }
+  .navbar-brand span { display: none; }
+  .hero h1 { font-size: 22px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  #map { height: 350px; }
+}
 </style>
 </head>
 <body>
 
-<button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
-
-<nav class="sidebar">
-  <div class="sidebar-header">
-    <h1>🌊 Rob Semarang</h1>
-    <p>Kelompok 7 · OSPAN ITB 2024</p>
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-brand">🌊 Rob Semarang <span>Kelompok 7</span></div>
+  <div class="nav-links">
+    <a href="#ringkasan" class="active">Ringkasan</a>
+    <a href="#sumber">Sumber Data</a>
+    <a href="#peta">Peta</a>
+    <a href="#sla">SLA</a>
+    <a href="#pasut">Pasut</a>
+    <a href="#bandpass">Bandpass</a>
+    <a href="#ekman">Ekman</a>
+    <a href="#angin">Angin</a>
+    <a href="#mjo">MJO</a>
+    <a href="#perigee">Perigee</a>
+    <a href="#subsidence">Subsidence</a>
+    <a href="#dekomposisi">Dekomposisi</a>
+    <a href="#lag">Lag-Korelasi</a>
+    <a href="#tim">Tim</a>
   </div>
-  <ul class="nav-links">
-    <li><a href="#ringkasan" class="active" data-section="ringkasan">Ringkasan Eksekutif</a></li>
-    <li><a href="#peta" data-section="peta">Peta &amp; Stasiun</a></li>
-    <li><a href="#deret-waktu" data-section="deret-waktu">Deret Waktu</a></li>
-    <li><a href="#dekomposisi" data-section="dekomposisi">Dekomposisi η</a></li>
-    <li><a href="#perigee" data-section="perigee">Uji Klaim Perigee</a></li>
-    <li><a href="#ekman" data-section="ekman">Setup Ekman</a></li>
-    <li><a href="#mjo" data-section="mjo">Analisis MJO</a></li>
-    <li><a href="#subsidence" data-section="subsidence">Subsidence</a></li>
-    <li><a href="#kesimpulan" data-section="kesimpulan">Kesimpulan B3 &amp; B4</a></li>
-    <li><a href="#sumber" data-section="sumber">Sumber Data</a></li>
-    <li><a href="#tim" data-section="tim">Tim Kelompok 7</a></li>
-  </ul>
 </nav>
 
-<main class="content">
+<!-- HERO -->
+<header class="hero">
+  <h1>Rob Semarang: <span class="highlight">Pasang, Perigee, Remote, Lokal, atau Tanah Turun?</span></h1>
+  <p class="subtitle">Dashboard interaktif analisis multi-komponen penyebab banjir rob di pesisir utara Semarang menggunakan data tide gauge, altimetri satelit, reanalisis angin ERA5, dan indeks iklim MJO</p>
+  <p class="meta">Oseanografi Pantai (OS3002) — Institut Teknologi Bandung — 2026</p>
+</header>
 
-<!-- ==================== RINGKASAN ==================== -->
+<!-- RINGKASAN EKSEKUTIF -->
 <section id="ringkasan">
-  <h2>Ringkasan Eksekutif</h2>
-  <p class="section-desc">Dashboard analisis penyebab rob (tidal flooding) di Semarang: pasang perigee, remote forcing, angin lokal, atau penurunan tanah?</p>
-  <div class="cards" id="summary-cards">
-    <div class="loading"><div class="spinner"></div>Memuat data...</div>
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(59,130,246,0.15)">📊</div>
+    <div>
+      <h2>Ringkasan Eksekutif</h2>
+      <p>Temuan utama dari analisis multi-komponen banjir rob Semarang</p>
+    </div>
   </div>
-</section>
 
-<!-- ==================== PETA ==================== -->
-<section id="peta">
-  <h2>Peta &amp; Stasiun</h2>
-  <p class="section-desc">5 stasiun pasut yang dianalisis: Semarang (utama) + 4 pembanding (Padang, Cilacap, Prigi, Benoa). Tombol musim menunjukkan pola angin rata-rata ERA5.</p>
-  <div class="tabs" id="wind-tabs">
-    <button class="tab-btn active" onclick="setWindSeason('DJF')">DJF (Barat)</button>
-    <button class="tab-btn" onclick="setWindSeason('MAM')">MAM</button>
-    <button class="tab-btn" onclick="setWindSeason('JJA')">JJA (Timur)</button>
-    <button class="tab-btn" onclick="setWindSeason('SON')">SON</button>
+  <div class="stat-grid">
+    <div class="stat-card red">
+      <div class="label">Penurunan Tanah</div>
+      <div class="value">48.18 <span class="unit">mm/th</span></div>
+      <div class="desc">Faktor dominan #1 penyebab rob</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="label">Relative SLR</div>
+      <div class="value">50.46 <span class="unit">mm/th</span></div>
+      <div class="desc">Trend kenaikan relatif di tide gauge</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Absolut SLR (Altimetri)</div>
+      <div class="value">2.28 <span class="unit">mm/th</span></div>
+      <div class="desc">Kenaikan muka laut sebenarnya dari satelit</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="label">HAT</div>
+      <div class="value">651 <span class="unit">mm</span></div>
+      <div class="desc">Highest Astronomical Tide</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="label">Residu Maks</div>
+      <div class="value">401.5 <span class="unit">mm</span></div>
+      <div class="desc">Lonjakan non-pasut terbesar</div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">Ekman Setup Maks</div>
+      <div class="value">240 <span class="unit">mm</span></div>
+      <div class="desc">Efek angin mendorong air ke pantai</div>
+    </div>
   </div>
-  <div id="map"></div>
-</section>
 
-<!-- ==================== DERET WAKTU ==================== -->
-<section id="deret-waktu">
-  <h2>Deret Waktu</h2>
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTimeTab('sla')">SLA 5 Stasiun</button>
-    <button class="tab-btn" onclick="showTimeTab('bandpass')">Bandpass 20–100 Hari</button>
-    <button class="tab-btn" onclick="showTimeTab('trend')">Tren SLR</button>
-    <button class="tab-btn" onclick="showTimeTab('lagcorr')">Lag-Korelasi</button>
+  <div class="analysis-box">
+    <span class="tag red">KESIMPULAN UTAMA</span><br><br>
+    <strong>Banjir rob di Semarang bukan disebabkan oleh satu faktor saja, melainkan kombinasi beberapa mekanisme yang bekerja bersamaan.</strong>
+    <br><br>
+    <strong>1. Penurunan tanah (land subsidence) adalah penyebab paling dominan.</strong> Dari data, kita menemukan bahwa tide gauge (alat ukur pasang surut yang tertanam di pantai) mencatat kenaikan muka laut ~50.5 mm/tahun. Namun satelit altimetri hanya mencatat kenaikan ~2.3 mm/tahun. Selisih keduanya (~48 mm/tahun) berarti <strong>bukan air laut yang naik secepat itu, melainkan tanah Semarang yang turun</strong>. Ini terjadi karena pengambilan air tanah berlebihan dan beban bangunan di atas tanah lunak aluvial.
+    <br><br>
+    <strong>2. Angin monsun barat (DJF) memperparah genangan.</strong> Saat musim barat (Desember–Februari), angin kencang dari arah barat mendorong massa air Laut Jawa ke arah pantai utara Jawa melalui mekanisme Ekman transport. Ini bisa menambahkan hingga ~240 mm di atas muka laut normal — cukup signifikan untuk membuat perbedaan antara genangan dan tidak genangan.
+    <br><br>
+    <strong>3. Sinyal remote dari Samudera Hindia ikut berkontribusi.</strong> Gelombang Kelvin yang merambat dari Samudera Hindia sepanjang pesisir Sumatera–Jawa membawa sinyal kenaikan muka laut berskala 20–100 hari. Sinyal ini berkontribusi ~13% terhadap variasi muka laut di Semarang.
+    <br><br>
+    <strong>4. Efek perigee (supermoon) relatif kecil.</strong> Meskipun media sering mengaitkan rob dengan bulan purnama saat perigee, data menunjukkan peningkatan hanya ~2%. Faktor meteorologis dan subsidence jauh lebih dominan.
+    <br><br>
+    <strong>Implikasi:</strong> Tanpa mengatasi <em>land subsidence</em> (misalnya dengan mengurangi ekstraksi air tanah dan memperbaiki tata kelola air), masalah rob di Semarang akan terus memburuk — bahkan jika kenaikan muka laut global tetap lambat.
   </div>
-  <div class="chart-box" id="timeseries-chart"></div>
+</div>
 </section>
 
-<!-- ==================== DEKOMPOSISI ==================== -->
-<section id="dekomposisi">
-  <h2>Dekomposisi η Muka Laut</h2>
-  <p class="section-desc">η<sub>total</sub> = η<sub>pasut</sub> + η<sub>Ekman</sub> + η<sub>remote</sub> + η<sub>residu</sub></p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-    <div class="chart-box" id="decomp-pie"></div>
-    <div class="chart-box" id="decomp-bar"></div>
-  </div>
-</section>
-
-<!-- ==================== PERIGEE ==================== -->
-<section id="perigee">
-  <h2>Uji Klaim: "Rob karena Supermoon"</h2>
-  <p class="section-desc">Apakah pasang perigee (supermoon) benar-benar penyebab utama rob besar di Semarang?</p>
-  <div class="cards" id="perigee-cards"></div>
-  <div class="chart-box" id="perigee-chart"></div>
-</section>
-
-<!-- ==================== EKMAN ==================== -->
-<section id="ekman">
-  <h2>Setup Ekman — Kontribusi Angin</h2>
-  <p class="section-desc">Δη = (τ<sub>x</sub> · L) / (ρ · g · H) — Angin baratan DJF mendorong air ke pantai utara Jawa</p>
-  <div class="cards" id="ekman-cards"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-    <div class="chart-box" id="ekman-clim-chart"></div>
-    <div class="chart-box" id="ekman-ts-chart"></div>
-  </div>
-</section>
-
-<!-- ==================== MJO ==================== -->
-<section id="mjo">
-  <h2>Analisis MJO</h2>
-  <p class="section-desc">Madden-Julian Oscillation fase 4–5 mengirim gelombang Kelvin ke Laut Jawa, menaikkan muka laut.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-    <div class="chart-box" id="mjo-composite"></div>
-    <div class="chart-box" id="mjo-lag"></div>
-  </div>
-</section>
-
-<!-- ==================== SUBSIDENCE ==================== -->
-<section id="subsidence">
-  <h2>Penurunan Tanah (Subsidence)</h2>
-  <p class="section-desc">Laju subsidence = tren tide gauge (relatif) − tren altimetri (absolut). Tanah turun memperbesar risiko rob secara permanen.</p>
-  <div class="cards" id="subsidence-cards"></div>
-  <div class="chart-box" id="subsidence-chart"></div>
-</section>
-
-<!-- ==================== KESIMPULAN ==================== -->
-<section id="kesimpulan">
-  <h2>Kesimpulan B3 &amp; B4</h2>
-
-  <h3>Ringkasan Hitungan Wajib (B3)</h3>
-  <table class="data-table" id="b3-table">
-    <thead><tr><th>No</th><th>Hitungan</th><th>Metode</th><th>Hasil Utama</th></tr></thead>
-    <tbody id="b3-tbody"></tbody>
-  </table>
-
-  <div class="verdict" id="verdict-box">
-    <h3>Verdict: Klaim "Rob karena Supermoon"</h3>
-    <p id="verdict-text">Memuat...</p>
-  </div>
-</section>
-
-<!-- ==================== SUMBER DATA ==================== -->
+<!-- SUMBER DATA -->
 <section id="sumber">
-  <h2>Sumber Data</h2>
-  <div id="sources-list"></div>
-</section>
-
-<!-- ==================== TIM KELOMPOK 7 ==================== -->
-<section id="tim">
-  <h2>Tim Kelompok 7</h2>
-  <p class="section-desc">Anggota kelompok dan kontribusi masing-masing dalam pengerjaan Tugas Besar OSPAN.</p>
-  <div class="team-grid">
-
-    <div class="team-card">
-      <div class="team-avatar" style="background:linear-gradient(135deg,#0077b6,#00b4d8);">NA</div>
-      <div class="team-name">Najwa Azzyra Denanta</div>
-      <div class="team-nim">NIM 12924017</div>
-      <div class="team-role">Download Data Reanalisis ERA5 (2013–2018), Data Pasut Benoa, Cilacap, Prigi (UHSLC), Indeks MJO (RMM), Pengolahan Seluruh Data & Pembuatan Repository GitHub</div>
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(6,182,212,0.15)">📂</div>
+    <div>
+      <h2>Sumber Data</h2>
+      <p>Dataset yang digunakan dalam analisis ini — semua data telah diolah dan hasilnya divisualisasikan di dashboard</p>
     </div>
-
-    <div class="team-card">
-      <div class="team-avatar" style="background:linear-gradient(135deg,#e76f51,#f4a261);">EA</div>
-      <div class="team-name">Emmy Sundari Aurellia</div>
-      <div class="team-nim">NIM 12924009</div>
-      <div class="team-role">Download Data Reanalisis ERA5 (2019–2024), Data Altimetri Satelit (CMEMS), Pemodelan Konstanta Pasut (TPXO9/FES2022)</div>
-    </div>
-
-    <div class="team-card">
-      <div class="team-avatar" style="background:linear-gradient(135deg,#2a9d8f,#52b788);">SA</div>
-      <div class="team-name">Syifa Angel Cahya</div>
-      <div class="team-nim">NIM 12924044</div>
-      <div class="team-role">Download Data Reanalisis ERA5 (2000–2006), Data Pasut Stasiun Semarang (BIG)</div>
-    </div>
-
-    <div class="team-card">
-      <div class="team-avatar" style="background:linear-gradient(135deg,#9b5de5,#c77dff);">MS</div>
-      <div class="team-name">Simamora, Mikayla</div>
-      <div class="team-nim">NIM 12924071</div>
-      <div class="team-role">Download Data Reanalisis ERA5 (2007–2012), Data Pasut Stasiun Padang (UHSLC)</div>
-    </div>
-
   </div>
+
+  <div class="source-card" style="border-left-color:var(--green)">
+    <div class="source-id">D1 — Muka Laut Stasiun Pasut</div>
+    <div class="source-name">BIG Ina Sea Level + UHSLC Research Quality</div>
+    <div class="source-detail">
+      <span>Produk</span> Data pasang surut per jam dari stasiun maregraf<br>
+      <span>Domain</span> Stasiun Semarang (BIG), Padang, Cilacap, Prigi, Benoa (UHSLC)<br>
+      <span>Periode</span> 2000–2024 (bervariasi per stasiun)<br>
+      <span>Kegunaan</span> Analisis harmonik pasut (UTide, 67 konstituen), perhitungan residu non-pasut, estimasi trend kenaikan muka laut relatif, dan input dekomposisi variabilitas muka laut. Data ini yang "merasakan" subsidence karena alat tertanam di tanah.
+    </div>
+  </div>
+
+  <div class="source-card" style="border-left-color:var(--accent)">
+    <div class="source-id">D3 — SLA Altimetri Satelit</div>
+    <div class="source-name">CMEMS SEALEVEL_GLO_PHY_L4</div>
+    <div class="source-detail">
+      <span>Produk</span> Sea Level Anomaly (SLA) gridded dari multi-satelit altimetri<br>
+      <span>Domain</span> 105–120°E, 12°S–0° (mencakup Laut Jawa dan Samudera Hindia)<br>
+      <span>Resolusi</span> 0.25° × 0.25°, harian → dirata-ratakan bulanan<br>
+      <span>Periode</span> 2010–2024<br>
+      <span>Kegunaan</span> Mengukur kenaikan muka laut absolut (tanpa pengaruh subsidence karena satelit mengukur dari angkasa), analisis bandpass 20–100 hari untuk mengisolasi sinyal intra-musiman, dan lag-korelasi antar stasiun untuk melacak propagasi gelombang Kelvin pantai.
+    </div>
+  </div>
+
+  <div class="source-card" style="border-left-color:var(--orange)">
+    <div class="source-id">D7 — Data Angin Reanalisis</div>
+    <div class="source-name">ERA5 (ECMWF Reanalysis v5)</div>
+    <div class="source-detail">
+      <span>Produk</span> ERA5 hourly/daily reanalysis<br>
+      <span>Variabel</span> u10 (angin zonal), v10 (angin meridional), msl (tekanan permukaan laut)<br>
+      <span>Domain</span> Laut Jawa 108–112°E, 5–8°S (dan lebih luas untuk peta musiman 105–116°E, 4–9°S)<br>
+      <span>Periode</span> 2000–2024<br>
+      <span>Kegunaan</span> Perhitungan Ekman setup (efek angin mendorong air ke pantai), peta vektor angin musiman untuk memahami pola monsun, dan korelasi antara tekanan atmosfer dengan muka laut.
+    </div>
+  </div>
+
+  <div class="source-card" style="border-left-color:var(--purple)">
+    <div class="source-id">D10 — Indeks MJO</div>
+    <div class="source-name">RMM Index (Bureau of Meteorology Australia)</div>
+    <div class="source-detail">
+      <span>Produk</span> Real-time Multivariate MJO Index (RMM1 &amp; RMM2)<br>
+      <span>Sumber</span> Bureau of Meteorology (BoM) Australia<br>
+      <span>Kegunaan</span> Mengidentifikasi fase Madden-Julian Oscillation (MJO), osilasi intra-musiman skala 30–90 hari yang memodulasi curah hujan dan angin di kawasan maritim. Digunakan untuk analisis komposit SLA per fase MJO dan lag-korelasi MJO–muka laut Semarang. MJO fase 1–3 (konveksi aktif di Samudera Hindia) berpotensi membangkitkan gelombang Kelvin equatorial downwelling yang meningkatkan muka laut di pesisir.
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag green">CATATAN METODOLOGI</span><br><br>
+    Seluruh data mentah telah diolah menggunakan Python (NumPy, SciPy, UTide, xarray, PyEphem). Pengolahan meliputi: <strong>analisis harmonik pasut</strong> (UTide, 67 konstituen), <strong>filter bandpass Butterworth orde-4</strong> (isolasi sinyal 20–100 hari), <strong>perhitungan Ekman setup</strong> (η = τ·L/ρgH), <strong>analisis komposit MJO</strong>, <strong>regresi linear trend</strong>, dan <strong>lag-korelasi silang</strong> antar stasiun.
+    <br><br>
+    Hasil pengolahan disimpan dalam file <code>dashboard_data.json</code> yang menjadi sumber data tunggal untuk seluruh visualisasi di dashboard ini. <strong>Semua angka dan grafik yang tampil berasal langsung dari data yang telah diolah — tidak ada data yang dikarang.</strong>
+  </div>
+</div>
 </section>
 
-</main>
+<!-- PETA INTERAKTIF -->
+<section id="peta">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(6,182,212,0.15)">🗺️</div>
+    <div>
+      <h2>Peta Stasiun & Lokasi Studi</h2>
+      <p>Lokasi stasiun pengamatan pasang surut dan grid point altimetri satelit</p>
+    </div>
+  </div>
+  <div class="map-wrapper">
+    <div class="map-controls">
+      <select id="basemapSelect">
+        <option value="ocean">🌊 Esri Ocean (Batimetri)</option>
+        <option value="satellite">🛰️ Esri Satellite</option>
+        <option value="topo">🏔️ Esri Topografi</option>
+      </select>
+      <button id="btnStations" class="active" onclick="toggleLayer('stations')">📍 Stasiun</button>
+      <button id="btnSLAGrid" onclick="toggleLayer('slagrid')">🟦 Grid SLA</button>
+      <button id="btnWindOverlay" onclick="toggleLayer('wind')">💨 Angin DJF</button>
+    </div>
+    <div id="map"></div>
+  </div>
+  <div class="analysis-box">
+    <span class="tag">PENJELASAN PETA</span><br><br>
+    <strong>Mengapa 5 stasiun?</strong> Untuk memahami asal-usul banjir rob, kita perlu melacak bagaimana sinyal muka laut merambat dari Samudera Hindia ke Laut Jawa:
+    <br><br>
+    • <strong>Semarang</strong> (6.98°S, 110.42°E) — stasiun utama di pantai utara Jawa, lokasi rob. Data dari BIG (Badan Informasi Geospasial).
+    <br>• <strong>Padang</strong> (1.00°S, 100.37°E) — pantai barat Sumatera, berhadapan langsung dengan Samudera Hindia. Ini adalah "pintu masuk" gelombang Kelvin equatorial sebelum merambat ke selatan sepanjang pesisir barat Sumatera.
+    <br>• <strong>Cilacap</strong> (7.75°S, 109.02°E) — pantai selatan Jawa bagian barat. Menjadi transit gelombang Kelvin pantai.
+    <br>• <strong>Prigi</strong> (8.28°S, 111.73°E) — pantai selatan Jawa bagian timur.
+    <br>• <strong>Benoa</strong> (8.75°S, 115.21°E) — ujung timur, dekat Selat Lombok. Dipengaruhi juga oleh Indonesian Throughflow (ITF) dari Pasifik.
+    <br><br>
+    <strong>Tombol kontrol:</strong> "Grid SLA" menampilkan kotak grid 0.25° tempat data satelit altimetri diekstrak. "Angin DJF" menampilkan overlay vektor angin musim barat. Ganti basemap untuk melihat batimetri (kedalaman laut) atau citra satelit.
+  </div>
+</div>
+</section>
+
+<!-- SLA -->
+<section id="sla">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(96,165,250,0.15)">📈</div>
+    <div>
+      <h2>Sea Level Anomaly (SLA)</h2>
+      <p>Anomali muka laut bulanan dari altimetri satelit CMEMS (2010–2024)</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">APA ITU SLA?</span><br><br>
+    <strong>Sea Level Anomaly (SLA)</strong> adalah penyimpangan muka laut pada suatu waktu dari rata-rata jangka panjangnya. Jika SLA = +100 mm, artinya muka laut saat itu 100 mm lebih tinggi dari rata-rata. SLA diukur oleh <strong>satelit altimetri</strong> yang menembakkan sinyal radar ke permukaan laut dan mengukur jarak — sehingga bisa mendeteksi perubahan muka laut dengan ketelitian milimeter dari ketinggian ~1300 km di orbit.<br><br>
+    Keunggulan SLA dari satelit: <strong>tidak terpengaruh penurunan tanah</strong>, karena satelit mengukur dari angkasa, bukan dari titik di darat. Itulah mengapa kita membandingkan trend SLA satelit dengan trend tide gauge untuk menghitung subsidence.
+  </div>
+
+  <div class="tabs" id="sla-tabs">
+    <button class="active" onclick="showTab('sla','all',this)">Semua Stasiun</button>
+    <button onclick="showTab('sla','semarang',this)">Semarang</button>
+    <button onclick="showTab('sla','padang',this)">Padang</button>
+    <button onclick="showTab('sla','cilacap',this)">Cilacap</button>
+    <button onclick="showTab('sla','prigi',this)">Prigi</button>
+    <button onclick="showTab('sla','benoa',this)">Benoa</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">SLA Multi-Stasiun <span class="badge">Interaktif — geser slider di bawah grafik</span></div>
+    <div id="sla-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Pola musiman:</strong> SLA di kelima stasiun menunjukkan variasi musiman yang kuat dengan amplitudo ~100–165 mm. Puncak SLA terjadi pada <strong>Desember–Februari (monsun barat)</strong> saat angin barat mendorong air ke pantai utara Jawa dan curah hujan tinggi. Minimum SLA terjadi pada <strong>Juni–Agustus (monsun timur)</strong> saat angin timur mendorong air menjauhi pantai.
+    <br><br>
+    <strong>Pengaruh ENSO:</strong> El Niño menyebabkan penurunan SLA (muka laut lebih rendah) karena perpindahan warm pool ke timur Pasifik mengakibatkan penurunan suhu permukaan laut dan thermocline di perairan Indonesia — terlihat jelas saat El Niño kuat 2015/2016 dengan SLA negatif tajam di semua stasiun. Sebaliknya, La Niña (2010/2011, 2021/2022) menghasilkan SLA positif tinggi.
+    <br><br>
+    <strong>Koherensi antar stasiun:</strong> Kelima stasiun menunjukkan pola yang sangat mirip (bergerak naik-turun bersamaan), menunjukkan bahwa <strong>variabilitas SLA didominasi oleh sinyal berskala besar (basin-scale)</strong> yang merambat dari Samudera Hindia — bukan fenomena lokal. Ini mendukung hipotesis gelombang Kelvin pantai sebagai mekanisme utama penjalaran sinyal remote.
+    <br><br>
+    <strong>Mengapa ini penting untuk rob?</strong> Ketika SLA sedang positif tinggi (misalnya +150 mm saat La Niña di musim barat), ditambah pasang purnama dan Ekman setup, muka laut total bisa jauh melebihi ambang batas genangan. Memahami kapan SLA cenderung tinggi membantu memprediksi periode rawan rob.
+  </div>
+</div>
+</section>
+
+<!-- PASUT -->
+<section id="pasut">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(16,185,129,0.15)">🌊</div>
+    <div>
+      <h2>Data Pasang Surut (Tide Gauge)</h2>
+      <p>Rekaman muka air dari stasiun pasang surut BIG dan UHSLC</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">APA ITU TIDE GAUGE?</span><br><br>
+    <strong>Tide gauge (maregraf)</strong> adalah alat yang dipasang di dermaga atau pelabuhan untuk mengukur ketinggian muka air secara terus-menerus. Alat ini <strong>tertanam di tanah</strong>, sehingga jika tanah turun (subsidence), tide gauge ikut turun dan mencatat seolah-olah air naik. Inilah perbedaan kunci dengan satelit altimetri: <em>tide gauge mengukur kenaikan muka laut relatif terhadap tanah</em>, sedangkan <em>satelit mengukur kenaikan absolut</em>.
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
+    <div class="stat-card blue">
+      <div class="label">MSL</div>
+      <div class="value">0 <span class="unit">mm</span></div>
+      <div class="desc">Mean Sea Level (referensi)</div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">HHW</div>
+      <div class="value">651 <span class="unit">mm</span></div>
+      <div class="desc">Highest High Water</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="label">LLW</div>
+      <div class="value">-488 <span class="unit">mm</span></div>
+      <div class="desc">Lowest Low Water</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="label">Rentang Pasut</div>
+      <div class="value">1139 <span class="unit">mm</span></div>
+      <div class="desc">HHW − LLW</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="label">σ Residu</div>
+      <div class="value">81.6 <span class="unit">mm</span></div>
+      <div class="desc">Variabilitas non-pasut</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tg-tabs">
+    <button class="active" onclick="showTab('tg','benoa',this)">Benoa</button>
+    <button onclick="showTab('tg','cilacap',this)">Cilacap</button>
+    <button onclick="showTab('tg','padang',this)">Padang</button>
+    <button onclick="showTab('tg','prigi',this)">Prigi</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Time Series Pasang Surut <span class="badge">Rata-rata Bulanan — geser slider</span></div>
+    <div id="tg-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Analisis harmonik:</strong> Menggunakan UTide dengan 67 konstituen harmonik, sinyal pasut dipecah menjadi komponen-komponen periodik (M2, S2, K1, O1, dll). Pasang surut Semarang bertipe <strong>campuran condong semidiurnal</strong> — artinya dalam sehari terjadi dua kali pasang dan dua kali surut, tetapi ketinggian antara dua pasang tersebut tidak sama. Konstituen dominan adalah M2 (periode ~12.42 jam, diakibatkan tarikan gravitasi bulan) dan S2 (periode 12 jam, tarikan matahari).
+    <br><br>
+    <strong>HHW (Highest High Water) = 651 mm:</strong> Ini adalah pasang tertinggi yang dimungkinkan oleh astronomi saja — yaitu ketika bulan purnama/baru, bulan di perigee, dan deklinasi bulan tepat. Ketika ditambahkan efek meteorologis (angin, tekanan udara), muka air bisa jauh lebih tinggi.
+    <br><br>
+    <strong>Residu:</strong> Selisih antara muka air observasi dan prediksi pasut (residu = observasi − prediksi) mencapai maksimum <strong>+401.5 mm</strong>. Ini berarti ada momen di mana muka air ~40 cm lebih tinggi dari yang diprediksi oleh pasut astronomis saja. Residu ini disebabkan oleh storm surge, Ekman setup, tekanan atmosfer rendah (inverse barometer effect), dan faktor oseanografis lainnya. <em>Residu inilah yang sering menjadi "pemicu tak terduga" banjir rob.</em>
+    <br><br>
+    <span class="tag orange">PERINGATAN DATA</span> <strong>Cilacap</strong> menunjukkan lonjakan nilai ~2000 mm sekitar tahun 2018. Ini kemungkinan besar adalah <strong>datum shift</strong> (pergeseran referensi alat ukur), bukan kenaikan muka laut nyata. Hal ini bisa terjadi karena pemeliharaan alat, penggantian sensor, atau perubahan benchmark. Trend Cilacap harus diinterpretasi dengan hati-hati.
+  </div>
+</div>
+</section>
+
+<!-- BANDPASS -->
+<section id="bandpass">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(139,92,246,0.15)">〰️</div>
+    <div>
+      <h2>Bandpass Filter (20–100 hari)</h2>
+      <p>Isolasi sinyal intra-musiman dari SLA Semarang</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag purple">APA ITU BANDPASS FILTER?</span><br><br>
+    Bayangkan sinyal muka laut seperti musik yang terdiri dari banyak "nada" sekaligus: ada nada rendah (trend tahunan/multitahunan), nada menengah (osilasi 20–100 hari), dan nada tinggi (pasang surut harian). <strong>Bandpass filter</strong> ibarat equalizer yang hanya meloloskan satu rentang frekuensi — dalam kasus ini, sinyal dengan periode <strong>20–100 hari</strong>. Kita menggunakan filter Butterworth orde-4 (tipe filter yang paling "smooth" dan tidak menambahkan distorsi) untuk mengisolasi sinyal pada rentang periode tersebut.
+    <br><br>
+    <strong>Mengapa 20–100 hari?</strong> Karena ini adalah rentang periode khas gelombang Kelvin pantai dan MJO (Madden-Julian Oscillation). Dengan mengisolasi sinyal ini, kita bisa melihat seberapa besar kontribusi mekanisme "remote" (sinyal yang datang dari jauh) terhadap variabilitas muka laut Semarang.
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))">
+    <div class="stat-card purple">
+      <div class="label">Variansi Total SLA</div>
+      <div class="value">6662 <span class="unit">mm²</span></div>
+      <div class="desc">Total "energi" variasi muka laut</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="label">Variansi Bandpass</div>
+      <div class="value">885 <span class="unit">mm²</span></div>
+      <div class="desc">"Energi" di rentang 20–100 hari</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Kontribusi</div>
+      <div class="value">13.3 <span class="unit">%</span></div>
+      <div class="desc">Proporsi sinyal intra-musiman</div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">Amplitudo Tipikal</div>
+      <div class="value">29.8 <span class="unit">mm</span></div>
+      <div class="desc">±1σ fluktuasi bandpass</div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Sinyal Bandpass 20–100 Hari <span class="badge">Butterworth Orde-4</span></div>
+    <div id="bp-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    Sinyal bandpass menunjukkan osilasi dengan amplitudo tipikal ~30 mm tetapi bisa mencapai &gt;80 mm pada episode tertentu. Kontribusi 13.3% terhadap variansi total berarti <strong>mekanisme remote ini bukan komponen terbesar, tetapi cukup untuk menjadi "penentu" saat kondisi marginal</strong> — yaitu ketika pasang sudah tinggi dan Ekman setup sudah positif, tambahan ~30–80 mm dari sinyal remote bisa membuat perbedaan antara muka air yang masih di bawah ambang dan yang sudah meluap.
+    <br><br>
+    <strong>Pola temporal:</strong> Puncak sinyal bandpass cenderung terjadi pada periode <strong>DJF–MAM</strong> (Desember–Mei), bersamaan dengan periode aktif MJO dan gelombang Kelvin equatorial downwelling di Samudera Hindia. Ini menambah risiko rob karena bertepatan dengan musim pasang tinggi.
+    <br><br>
+    Secara fisik, sinyal ini merepresentasikan <strong>gelombang Kelvin pantai</strong> (coastal Kelvin waves) — gelombang yang merambat sepanjang pesisir dengan garis pantai di sisi kanan (di belahan bumi selatan). Gelombang ini dibangkitkan oleh angin di Samudera Hindia equatorial dan merambat ke selatan sepanjang pesisir barat Sumatera, lalu berbelok ke timur sepanjang pantai selatan Jawa, dan akhirnya sinyal masuk ke Laut Jawa.
+  </div>
+</div>
+</section>
+
+<!-- EKMAN -->
+<section id="ekman">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(245,158,11,0.15)">💨</div>
+    <div>
+      <h2>Ekman Setup</h2>
+      <p>Efek angin permukaan terhadap muka laut pantai — dihitung dari data ERA5</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag orange">APA ITU EKMAN SETUP?</span><br><br>
+    Ketika angin bertiup di atas laut, ia mendorong air. Karena efek rotasi bumi (gaya Coriolis), air tidak bergerak searah angin tetapi menyimpang ke kiri (di belahan bumi selatan). Proses ini disebut <strong>Ekman transport</strong>. Ketika angin mendorong air menuju pantai, air menumpuk di dekat pantai dan muka laut naik — ini disebut <strong>Ekman setup</strong>. Sebaliknya, jika angin mendorong air menjauhi pantai, muka laut turun (<strong>Ekman setdown</strong>).
+    <br><br>
+    Rumus yang digunakan: <strong>η = τ · L / (ρ · g · H)</strong>, dimana τ = tegangan angin (wind stress), L = lebar fetch (900 km), ρ = densitas air laut (1025 kg/m³), g = gravitasi (9.81 m/s²), H = kedalaman continental shelf (40 m). Tegangan angin dihitung dari kecepatan angin ERA5 dengan koefisien drag C<sub>d</sub> = 0.0013.
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
+    <div class="stat-card orange">
+      <div class="label">Maks Setup</div>
+      <div class="value">240 <span class="unit">mm</span></div>
+      <div class="desc">Angin mendorong air ke pantai</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="label">Maks Setdown</div>
+      <div class="value">-133 <span class="unit">mm</span></div>
+      <div class="desc">Angin menarik air dari pantai</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Rata-rata</div>
+      <div class="value">-2.9 <span class="unit">mm</span></div>
+      <div class="desc">Rerata tahunan mendekati nol</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="label">Std Deviasi</div>
+      <div class="value">44 <span class="unit">mm</span></div>
+      <div class="desc">Variabilitas setup bulanan</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="ekman-tabs">
+    <button class="active" onclick="showTab('ekman','timeseries',this)">Time Series (2000–2024)</button>
+    <button onclick="showTab('ekman','climatology',this)">Klimatologi Bulanan</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Ekman Setup Bulanan <span class="badge">η = τ·L/(ρ·g·H)</span></div>
+    <div id="ekman-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Pola musiman yang sangat jelas:</strong>
+    <br>• <strong>Monsun barat (DJF, Des–Feb):</strong> Angin bertiup dari barat/barat laut dengan kecepatan rata-rata 4–6 m/s. Melalui Ekman transport, air terdorong ke pantai utara Jawa → setup positif rata-rata ~57 mm, bisa mencapai +240 mm pada bulan-bulan ekstrem. <em>Inilah mengapa rob lebih sering terjadi pada musim hujan.</em>
+    <br>• <strong>Monsun timur (JJA, Jun–Agu):</strong> Angin bertiup dari timur/tenggara, mendorong air menjauhi pantai → setdown rata-rata ~-43 mm. Rob jarang terjadi di musim ini.
+    <br>• <strong>Transisi (MAM & SON):</strong> Angin lebih lemah dan arah berubah-ubah → Ekman setup mendekati nol.
+    <br><br>
+    <strong>Mengapa setup bisa sebesar 240 mm?</strong> Laut Jawa adalah laut dangkal (rata-rata hanya ~40 m) dan lebar (~900 km). Kombinasi dangkal + lebar membuat air sangat mudah ditumpukkan oleh angin — ibarat tiup air di piring dangkal vs di gelas tinggi. Faktor 1/H dalam rumus membuat setup sangat sensitif terhadap kedalaman.
+    <br><br>
+    <strong>Implikasi untuk rob:</strong> Ekman setup berkontribusi <strong>27.3% terhadap variansi</strong> muka laut Semarang (lihat Dekomposisi). Ketika setup +240 mm bertepatan dengan pasang purnama (HAT ~651 mm) dan SLA positif, muka air total bisa melampaui +890 mm di atas MSL — cukup untuk membanjiri area pesisir rendah.
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Parameter Perhitungan Ekman Setup</div>
+    <table class="data-table">
+      <tr><th>Parameter</th><th>Simbol</th><th>Nilai</th><th>Satuan</th><th>Penjelasan</th></tr>
+      <tr><td>Koefisien drag</td><td>C<sub>d</sub></td><td>0.0013</td><td>–</td><td>Koefisien transfer momentum udara→laut</td></tr>
+      <tr><td>Densitas udara</td><td>ρ<sub>air</sub></td><td>1.225</td><td>kg/m³</td><td>Densitas udara standar</td></tr>
+      <tr><td>Densitas laut</td><td>ρ<sub>sea</sub></td><td>1025</td><td>kg/m³</td><td>Densitas rata-rata air laut tropis</td></tr>
+      <tr><td>Gravitasi</td><td>g</td><td>9.81</td><td>m/s²</td><td>Percepatan gravitasi</td></tr>
+      <tr><td>Kedalaman shelf</td><td>H</td><td>40</td><td>m</td><td>Rata-rata kedalaman Laut Jawa</td></tr>
+      <tr><td>Lebar fetch</td><td>L</td><td>900</td><td>km</td><td>Jarak angin mendorong air</td></tr>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ANGIN MUSIMAN -->
+<section id="angin">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(96,165,250,0.15)">🌬️</div>
+    <div>
+      <h2>Pola Angin Musiman</h2>
+      <p>Rata-rata vektor angin ERA5 per musim di Laut Jawa dan sekitarnya</p>
+    </div>
+  </div>
+
+  <div class="tabs" id="wind-tabs">
+    <button class="active" onclick="showWindSeason('DJF',this)">DJF (Des–Feb)</button>
+    <button onclick="showWindSeason('MAM',this)">MAM (Mar–Mei)</button>
+    <button onclick="showWindSeason('JJA',this)">JJA (Jun–Agu)</button>
+    <button onclick="showWindSeason('SON',this)">SON (Sep–Nov)</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Vektor Angin Rata-rata <span class="badge" id="wind-season-label">DJF</span></div>
+    <div id="wind-chart" class="chart-plot" style="min-height:400px"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    Peta vektor angin menunjukkan pola monsun Asia-Australia yang mendominasi iklim Laut Jawa:
+    <br><br>
+    <strong>🔴 DJF (Monsun Barat):</strong> Angin kencang dari barat/barat laut (u positif ~4–6 m/s, kecepatan total hingga 7 m/s). Angin ini berasal dari tekanan tinggi di benua Asia dan berbelok saat melewati equator. Dampak: <em>Ekman setup positif besar, risiko rob TINGGI</em>.
+    <br><br>
+    <strong>🟡 MAM (Transisi I):</strong> Angin melemah, arah berubah dari barat ke tenggara secara gradual. Ini periode peralihan monsun. Dampak: <em>Ekman setup mendekati nol, risiko rob SEDANG</em>.
+    <br><br>
+    <strong>🔵 JJA (Monsun Timur):</strong> Angin kencang dari timur/tenggara (u negatif ~-5 sampai -7 m/s), berasal dari tekanan tinggi di benua Australia. Angin ini justru menarik air menjauhi pantai utara Jawa. Dampak: <em>Ekman setdown, risiko rob RENDAH</em>.
+    <br><br>
+    <strong>🟢 SON (Transisi II):</strong> Angin kembali melemah dan bergeser dari tenggara ke barat. Dampak: <em>risiko rob mulai meningkat menjelang DJF</em>.
+    <br><br>
+    <strong>Hubungan warna heatmap:</strong> Warna merah = kecepatan angin tinggi (&gt;5 m/s), kuning = sedang (3–5 m/s), biru = lemah (&lt;3 m/s). Panah menunjukkan arah dan kecepatan relatif angin.
+  </div>
+</div>
+</section>
+
+<!-- MJO -->
+<section id="mjo">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(139,92,246,0.15)">🔄</div>
+    <div>
+      <h2>Madden-Julian Oscillation (MJO)</h2>
+      <p>Hubungan osilasi intra-musiman MJO dengan muka laut Semarang</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag purple">APA ITU MJO?</span><br><br>
+    <strong>MJO (Madden-Julian Oscillation)</strong> adalah "gelombang" konveksi (awan dan hujan) terbesar di atmosfer tropis yang bergerak ke timur dengan kecepatan ~5 m/s, mengelilingi bumi dalam waktu ~30–90 hari. MJO dibagi menjadi <strong>8 fase</strong> berdasarkan posisi pusat konveksinya:
+    <br>• Fase 1–2: Konveksi aktif di Samudera Hindia barat → membangkitkan gelombang Kelvin equatorial
+    <br>• Fase 3–4: Konveksi bergerak ke Maritime Continent (Indonesia)
+    <br>• Fase 5–6: Konveksi di Pasifik barat
+    <br>• Fase 7–8: Konveksi di Pasifik/Afrika
+    <br><br>
+    <strong>Relevansi untuk rob:</strong> Ketika MJO di fase 1–3, angin barat kuat bertiup di Samudera Hindia equatorial. Angin ini membangkitkan <strong>gelombang Kelvin equatorial downwelling</strong> — gelombang bawah permukaan yang merambat ke timur dan ketika menabrak pesisir Sumatera, berbelok ke selatan sebagai gelombang Kelvin pantai, akhirnya meningkatkan muka laut di pesisir Jawa.
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+    <div class="stat-card purple">
+      <div class="label">Efek MJO (Fase 1)</div>
+      <div class="value">115.5 <span class="unit">mm</span></div>
+      <div class="desc">Rata-rata SLA saat MJO aktif fase 1</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Best Lag</div>
+      <div class="value">41 <span class="unit">hari</span></div>
+      <div class="desc">Waktu tempuh sinyal MJO → Semarang</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="label">Korelasi Maks</div>
+      <div class="value">0.213</div>
+      <div class="desc">Korelasi pada lag 41 hari</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="mjo-tabs">
+    <button class="active" onclick="showTab('mjo','composite',this)">Komposit per Fase</button>
+    <button onclick="showTab('mjo','lag',this)">Lag-Korelasi MJO–SLA</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Analisis MJO <span class="badge">RMM Index — BoM Australia</span></div>
+    <div id="mjo-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Komposit per fase:</strong> Bar chart menunjukkan rata-rata SLA Semarang saat MJO berada di masing-masing fase. <strong>Fase 1 dan 3 menghasilkan SLA tertinggi</strong> (~115 mm), konsisten dengan teori bahwa konveksi aktif di Samudera Hindia barat membangkitkan gelombang Kelvin downwelling. Error bar menunjukkan deviasi standar — variabilitas tinggi karena MJO bukan satu-satunya faktor yang memengaruhi SLA.
+    <br><br>
+    <strong>Lag-korelasi MJO–SLA:</strong> Korelasi tertinggi ditemukan pada <strong>lag 41 hari (r = 0.213)</strong>. Artinya, sinyal MJO membutuhkan waktu ~6 minggu untuk "sampai" ke Semarang. Jalur yang ditempuh: angin MJO → gelombang Kelvin equatorial → menabrak pantai Sumatera → gelombang Kelvin pantai → merambat ke selatan sepanjang pesisir barat Sumatera → berbelok ke timur di ujung Sumatera → masuk Selat Sunda → menyusuri pantai utara Jawa → sampai di Semarang.
+    <br><br>
+    <strong>Mengapa korelasi "hanya" 0.21?</strong> Karena MJO bukan satu-satunya faktor — ada banyak faktor lain (angin lokal, ENSO, eddy) yang ikut memengaruhi SLA. Korelasi 0.21 menunjukkan bahwa MJO menjelaskan ~4.5% variansi SLA (R²), yang untuk fenomena oseanografis berskala besar sebenarnya sudah cukup bermakna secara statistik.
+  </div>
+</div>
+</section>
+
+<!-- PERIGEE -->
+<section id="perigee">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(245,158,11,0.15)">🌕</div>
+    <div>
+      <h2>Efek Perigee (Supermoon)</h2>
+      <p>Apakah kedekatan Bulan (perigee) benar-benar meningkatkan risiko rob?</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag orange">APA ITU PERIGEE?</span><br><br>
+    Orbit Bulan mengelilingi Bumi berbentuk elips, bukan lingkaran sempurna. Titik terdekat Bulan ke Bumi disebut <strong>perigee</strong> (~356.500 km), sedangkan titik terjauh disebut apogee (~406.700 km). Perbedaan jarak ini ~14%. Karena gaya pasang surut berbanding terbalik dengan pangkat tiga jarak, maka saat perigee, gaya pasut teoritis ~20% lebih kuat.
+    <br><br>
+    <strong>Supermoon</strong> terjadi ketika bulan purnama atau bulan baru bertepatan dengan perigee. Media sering mengaitkan supermoon dengan banjir rob. <em>Tapi apakah data mendukung klaim ini?</em>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+    <div class="stat-card orange">
+      <div class="label">Enhancement</div>
+      <div class="value">2.0 <span class="unit">%</span></div>
+      <div class="desc">Peningkatan rentang pasut saat perigee</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Mean Range (Perigee)</div>
+      <div class="value">417.5 <span class="unit">mm</span></div>
+      <div class="desc">Rata-rata rentang pasut saat perigee</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="label">Mean Range (Normal)</div>
+      <div class="value">409.5 <span class="unit">mm</span></div>
+      <div class="desc">Rata-rata rentang pasut biasa</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="label">Fraksi Perigee di P95</div>
+      <div class="value">6.4 <span class="unit">%</span></div>
+      <div class="desc">vs 6.6% fraksi keseluruhan</div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Perbandingan Distribusi Pasang: Perigee vs Normal</div>
+    <div id="perigee-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag red">TEMUAN PENTING</span><br><br>
+    <strong>Efek perigee terhadap rentang pasut Semarang sangat kecil — hanya ~2%.</strong>
+    <br><br>
+    Perbedaan rata-rata rentang pasut: Perigee = 417.5 mm vs Normal = 409.5 mm — selisih hanya ~8 mm. Dibandingkan dengan Ekman setup yang bisa mencapai +240 mm atau residu yang bisa +401 mm, tambahan 8 mm dari perigee tidak signifikan.
+    <br><br>
+    <strong>Fraksi data perigee pada extreme event:</strong> Jika perigee benar-benar meningkatkan risiko rob, kita seharusnya melihat proporsi kejadian perigee yang lebih tinggi di antara pasang-pasang ekstrem. Namun data menunjukkan: fraksi perigee pada P90 = 5.9%, pada P95 = 6.4%, sementara fraksi perigee di seluruh data = 6.6%. Angka-angka ini <strong>hampir sama</strong>, artinya perigee <em>tidak</em> memperbesar kemungkinan pasang ekstrem.
+    <br><br>
+    <strong>Mengapa hanya 2%, bukan 20%?</strong> Meskipun gaya pasut teoritis 20% lebih kuat saat perigee, respons lautan tidak linear. Laut Jawa yang dangkal dan semi-tertutup memodifikasi sinyal pasut secara signifikan. Interaksi non-linear antara konstituen pasut, gesekan dasar, dan geometri pantai "meredam" efek perigee.
+    <br><br>
+    <strong>Kesimpulan:</strong> <em>Media sering melebih-lebihkan peran supermoon dalam banjir rob.</em> Data Semarang jelas menunjukkan bahwa <strong>penurunan tanah, Ekman setup, dan sinyal remote jauh lebih penting</strong> daripada kedekatan Bulan.
+  </div>
+</div>
+</section>
+
+<!-- SUBSIDENCE -->
+<section id="subsidence">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(239,68,68,0.15)">📉</div>
+    <div>
+      <h2>Subsidence & Trend Muka Laut</h2>
+      <p>Perbandingan trend tide gauge vs altimetri — kunci estimasi penurunan tanah</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag red">KONSEP KUNCI</span><br><br>
+    <strong>Bagaimana kita menghitung penurunan tanah dari data muka laut?</strong>
+    <br><br>
+    • <strong>Tide gauge</strong> mengukur kenaikan muka laut <em>relatif terhadap tanah</em>. Jika tanah turun, tide gauge "berpikir" air naik lebih cepat.
+    <br>• <strong>Satelit altimetri</strong> mengukur kenaikan muka laut <em>absolut</em> (relatif terhadap pusat Bumi). Subsidence tidak memengaruhi pengukuran ini.
+    <br>• Maka: <strong>Subsidence ≈ Trend Tide Gauge − Trend Altimetri</strong>
+    <br><br>
+    Di Semarang: 50.46 − 2.28 = <strong>48.18 mm/tahun</strong>. Artinya tanah Semarang turun hampir <strong>5 cm per tahun</strong>! Dalam 10 tahun, itu hampir setengah meter. Ini konsisten dengan penelitian InSAR yang melaporkan subsidence 10–17 cm/tahun di beberapa area Semarang utara (kawasan industri dan permukiman padat yang banyak menggunakan air tanah).
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+    <div class="stat-card blue">
+      <div class="label">Trend Altimetri</div>
+      <div class="value">2.28 <span class="unit">mm/th</span></div>
+      <div class="desc">Absolut SLR — R²=0.07</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="label">Trend Tide Gauge</div>
+      <div class="value">50.46 <span class="unit">mm/th</span></div>
+      <div class="desc">Relative SLR — rerata stasiun</div>
+    </div>
+    <div class="stat-card red">
+      <div class="label">Subsidence</div>
+      <div class="value">48.18 <span class="unit">mm/th</span></div>
+      <div class="desc">= Trend TG − Trend Altimetri</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="trend-tabs">
+    <button class="active" onclick="showTab('trend','altimetri',this)">Altimetri</button>
+    <button onclick="showTab('trend','benoa',this)">Benoa</button>
+    <button onclick="showTab('trend','cilacap',this)">Cilacap</button>
+    <button onclick="showTab('trend','padang',this)">Padang</button>
+    <button onclick="showTab('trend','prigi',this)">Prigi</button>
+    <button onclick="showTab('trend','compare',this)">📊 Perbandingan Semua</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Trend Muka Laut <span class="badge">Linear Fit</span></div>
+    <div id="trend-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Ringkasan Trend Per Stasiun</div>
+    <table class="data-table">
+      <tr><th>Stasiun</th><th>Jenis</th><th>Trend (mm/th)</th><th>R²</th><th>Periode</th><th>Catatan</th></tr>
+      <tr><td>Altimetri (satelit)</td><td>Absolut SLR</td><td style="color:var(--accent-light)">+2.28</td><td>0.066</td><td>2010–2024</td><td>Kenaikan muka laut sebenarnya</td></tr>
+      <tr><td>Benoa</td><td>Relative SLR</td><td style="color:var(--cyan)">-18.33</td><td>0.351</td><td>2000–2024</td><td>Trend negatif — kemungkinan artefak data</td></tr>
+      <tr><td>Cilacap*</td><td>Relative SLR</td><td style="color:var(--red)">+127.05</td><td>0.608</td><td>2003–2024</td><td>Dipengaruhi datum shift ~2018</td></tr>
+      <tr><td>Padang</td><td>Relative SLR</td><td style="color:var(--orange)">+49.93</td><td>0.370</td><td>2003–2018</td><td>Subsidence signifikan</td></tr>
+      <tr><td>Prigi</td><td>Relative SLR</td><td style="color:var(--green)">+10.02</td><td>0.159</td><td>2007–2024</td><td>Subsidence moderat</td></tr>
+    </table>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Altimetri (+2.28 mm/th):</strong> Trend kenaikan muka laut absolut dari satelit. Angka ini sesuai dengan rata-rata global (~3.1 mm/th dari IPCC AR6), sedikit lebih rendah karena perairan Indonesia dipengaruhi variabilitas ENSO yang besar. R² rendah (0.066) menunjukkan banyak variabilitas inter-annual.
+    <br><br>
+    <strong>Benoa (-18.33 mm/th):</strong> Trend negatif ini anomali dan kemungkinan merupakan artefak dari kualitas data atau perubahan instrumen. Idealnya perlu pengecekan metadata stasiun lebih lanjut.
+    <br><br>
+    <strong>Cilacap (+127 mm/th):</strong> Trend sangat tinggi ini dipengaruhi oleh <strong>datum shift</strong> pada ~2018 — terlihat sebagai lonjakan tiba-tiba ~2000 mm di data. Jika dihitung sebelum datum shift saja, trend-nya jauh lebih rendah. Data ini menunjukkan pentingnya quality control dan pemahaman metadata stasiun.
+    <br><br>
+    <strong>Padang (+49.93 mm/th):</strong> Trend tinggi yang menunjukkan subsidence signifikan di Padang. Ini konsisten dengan masalah subsidence yang juga dialami kota-kota pesisir Sumatera.
+    <br><br>
+    <strong>Prigi (+10.02 mm/th):</strong> Trend moderat. Pantai selatan Jawa umumnya lebih stabil karena geologi batuan lebih keras dibandingkan aluvial pantai utara.
+  </div>
+</div>
+</section>
+
+<!-- DEKOMPOSISI -->
+<section id="dekomposisi">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(16,185,129,0.15)">🧩</div>
+    <div>
+      <h2>Dekomposisi Variabilitas Muka Laut</h2>
+      <p>η = η<sub>pasut</sub> + η<sub>Ekman</sub> + η<sub>remote(20–100d)</sub> + η<sub>residu</sub></p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag green">KONSEP</span><br><br>
+    <strong>Dekomposisi</strong> berarti memecah variasi total muka laut menjadi komponen-komponen penyebabnya, lalu mengukur kontribusi masing-masing. Ini membantu menjawab pertanyaan: <em>"Siapa yang paling bertanggung jawab atas fluktuasi muka laut di Semarang?"</em>
+    <br><br>
+    Empat komponen: (1) <strong>Pasut</strong> — tarikan gravitasi Bulan dan Matahari; (2) <strong>Ekman</strong> — efek angin mendorong air; (3) <strong>Remote 20–100 hari</strong> — gelombang Kelvin pantai dari Samudera Hindia; (4) <strong>Residu</strong> — semua faktor lain yang belum tercakup (eddy, steric effect, debit sungai, tekanan atmosfer lokal, dll).
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Kontribusi Variansi per Komponen</div>
+    <div id="decomp-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="decomp-bar-wrapper">
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:8px">Proporsi Variansi (visualisasi proporsi):</p>
+    <div class="decomp-bar">
+      <div style="width:1.1%;background:var(--accent)" title="Pasut 1.1%"></div>
+      <div style="width:27.3%;background:var(--orange)" title="Ekman 27.3%">Ekman 27.3%</div>
+      <div style="width:13.1%;background:var(--purple)" title="Remote 13.1%">Remote 13.1%</div>
+      <div style="width:58.5%;background:var(--red)" title="Residu 58.5%">Residu 58.5%</div>
+    </div>
+    <div class="decomp-legend">
+      <span><span class="dot" style="background:var(--accent)"></span>Pasut (1.1% — 72 mm²)</span>
+      <span><span class="dot" style="background:var(--orange)"></span>Ekman (27.3% — 1838 mm²)</span>
+      <span><span class="dot" style="background:var(--purple)"></span>Remote 20–100d (13.1% — 886 mm²)</span>
+      <span><span class="dot" style="background:var(--red)"></span>Residu (58.5% — 3939 mm²)</span>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Mengapa pasut hanya 1.1%?</strong> Ini tampak kontra-intuitif karena pasut jelas terlihat dominan di data mentah (muka air naik-turun 2× sehari). Jawabannya: analisis ini menggunakan data <em>rata-rata bulanan</em>, bukan data per jam. Ketika dirata-ratakan bulanan, komponen pasut astronomis (M2, S2, K1, dll yang bersiklus 12 jam dan 24 jam) saling menghilangkan. Yang tersisa hanya komponen pasut jangka panjang (Sa, Ssa), yang kecil.
+    <br><br>
+    <strong>Ekman setup (27.3%):</strong> Komponen terbesar kedua. Ini mengkonfirmasi bahwa <strong>angin monsun adalah pemain utama</strong> dalam variasi muka laut Semarang pada skala bulanan. Ini bisa diprediksi dari prakiraan angin musiman.
+    <br><br>
+    <strong>Remote/intra-seasonal (13.1%):</strong> Sinyal dari gelombang Kelvin pantai. Meskipun tidak dominan, kontribusi ini <em>penting secara operasional</em> karena tidak mudah diprediksi — gelombang Kelvin dipengaruhi oleh dinamika equatorial yang kompleks.
+    <br><br>
+    <strong>Residu (58.5%):</strong> Komponen terbesar! Ini menunjukkan bahwa <strong>model kita belum bisa menjelaskan lebih dari setengah variabilitas</strong>. Residu mengandung: efek steric (pemuaian termal air laut), eddy mesoscale, debit sungai ke Laut Jawa, efek inverse barometer lokal, sirkulasi thermohaline, dan faktor-faktor lain. Ini adalah "PR" untuk riset lebih lanjut — model yang lebih lengkap diperlukan untuk meningkatkan kemampuan prediksi rob.
+  </div>
+</div>
+</section>
+
+<!-- LAG-KORELASI -->
+<section id="lag">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(6,182,212,0.15)">🔗</div>
+    <div>
+      <h2>Lag-Korelasi Antar Stasiun</h2>
+      <p>Melacak propagasi sinyal remote sepanjang pesisir — referensi: SLA Semarang (altimetri)</p>
+    </div>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">KONSEP</span><br><br>
+    <strong>Lag-korelasi</strong> mengukur kemiripan antara dua time series pada berbagai pergeseran waktu (lag). Jika SLA Padang berkorelasi tinggi dengan SLA Semarang pada lag +23 hari, artinya sinyal yang terlihat di Semarang hari ini akan terlihat di Padang 23 hari kemudian (atau sebaliknya: sinyal di Padang <em>mendahului</em> Semarang 23 hari — tergantung konvensi). Ini membantu melacak <strong>kecepatan dan arah rambat sinyal</strong> sepanjang pesisir.
+  </div>
+
+  <div class="tabs" id="lag-tabs">
+    <button class="active" onclick="showTab('lag','all',this)">Semua Stasiun</button>
+    <button onclick="showTab('lag','padang',this)">Padang</button>
+    <button onclick="showTab('lag','cilacap',this)">Cilacap</button>
+    <button onclick="showTab('lag','prigi',this)">Prigi</button>
+    <button onclick="showTab('lag','benoa',this)">Benoa</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Lag-Korelasi vs SLA Semarang <span class="badge">Gelombang Kelvin Pantai</span></div>
+    <div id="lag-chart" class="chart-plot"></div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Ringkasan Lag-Korelasi</div>
+    <table class="data-table">
+      <tr><th>Stasiun</th><th>Best Lag (hari)</th><th>Best R</th><th>Interpretasi</th></tr>
+      <tr><td>Padang</td><td style="color:var(--orange)">+23</td><td>0.348</td><td>Sinyal tiba 23 hari setelah Semarang</td></tr>
+      <tr><td>Cilacap</td><td style="color:var(--green)">+21</td><td>0.297</td><td>Sinyal tiba 21 hari setelah Semarang</td></tr>
+      <tr><td>Prigi</td><td style="color:var(--purple)">+20</td><td>0.297</td><td>Sinyal tiba 20 hari setelah Semarang</td></tr>
+      <tr><td>Benoa</td><td style="color:var(--red)">-15</td><td>-0.290</td><td>Anti-korelasi, lead 15 hari</td></tr>
+    </table>
+  </div>
+
+  <div class="analysis-box">
+    <span class="tag">ANALISIS DETAIL</span><br><br>
+    <strong>Pola yang konsisten:</strong> Padang (+23 hari), Cilacap (+21 hari), dan Prigi (+20 hari) menunjukkan lag positif yang menurun dari barat ke timur. Ini konsisten dengan <strong>propagasi gelombang Kelvin pantai dari barat ke timur</strong> sepanjang pesisir selatan Jawa. Semakin dekat stasiun ke sumber sinyal (Samudera Hindia equatorial), semakin kecil lag-nya.
+    <br><br>
+    <strong>Benoa — kasus khusus:</strong> Benoa menunjukkan pola yang berbeda — <strong>anti-korelasi (r negatif) dengan lead 15 hari</strong>. Artinya, ketika SLA di Semarang naik, SLA di Benoa cenderung turun, dan sinyal di Benoa mendahului 15 hari. Ini bisa dijelaskan oleh:
+    <br>• Posisi Benoa di ujung timur Jawa yang lebih dipengaruhi oleh <strong>Indonesian Throughflow (ITF)</strong> dari Pasifik
+    <br>• Dinamika Selat Lombok yang berbeda dari pesisir barat–tengah Jawa
+    <br>• Kemungkinan pengaruh gelombang Kelvin dari Pasifik yang berlawanan fase
+    <br><br>
+    <strong>Implikasi untuk peringatan dini:</strong> Lag 20–23 hari memberikan jendela prediksi yang berguna. Jika kita melihat kenaikan SLA di Padang atau equatorial Samudera Hindia hari ini, kita bisa mengantisipasi kemungkinan kenaikan SLA di Semarang ~3 minggu kemudian.
+  </div>
+</div>
+</section>
+
+<!-- TIM -->
+<section id="tim">
+<div class="container">
+  <div class="section-header">
+    <div class="icon" style="background:rgba(139,92,246,0.15)">👥</div>
+    <div>
+      <h2>Tim Kelompok 7</h2>
+      <p>Oseanografi Pantai (OS3002) — Institut Teknologi Bandung — 2026</p>
+    </div>
+  </div>
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-avatar">NA</div>
+      <div class="name">Najwa Azzyra Denanta</div>
+      <div class="nim">12924017</div>
+      <div class="contrib">ERA5 2013–2018, Pasut Benoa/Cilacap/Prigi, MJO RMM, Olah data & GitHub</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,var(--green),var(--cyan))">EA</div>
+      <div class="name">Emmy Sundari Aurellia</div>
+      <div class="nim">12924009</div>
+      <div class="contrib">ERA5 2019–2024, Altimetri CMEMS, TPXO9/FES2022</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,var(--orange),var(--red))">SA</div>
+      <div class="name">Syifa Angel Cahya</div>
+      <div class="nim">12924044</div>
+      <div class="contrib">ERA5 2000–2006, Pasut Semarang BIG</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:linear-gradient(135deg,var(--cyan),var(--accent))">SM</div>
+      <div class="name">Simamora, Mikayla</div>
+      <div class="nim">12924071</div>
+      <div class="contrib">ERA5 2007–2012, Pasut Padang UHSLC</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer>
+  <p>Rob Semarang Dashboard © 2026 Kelompok 7 — Oseanografi Pantai (OS3002) ITB</p>
+  <p style="margin-top:4px">Data: BIG Ina Sea Level, UHSLC, CMEMS SEALEVEL_GLO_PHY_L4, ERA5 (ECMWF), BoM Australia (MJO RMM)</p>
+  <p style="margin-top:4px">Visualisasi: Plotly.js, Leaflet.js | Pengolahan: Python (NumPy, SciPy, UTide, xarray, PyEphem)</p>
+</footer>
 
 <script>
-// ============================================================
-// GLOBAL STATE
-// ============================================================
+// ==============================
+// DATA
+// ==============================
 let DATA = null;
-let map = null;
-let windLayer = null;
 
-const COLORS = {
-  primary: '#1b4965', accent: '#00897b', coral: '#e76f51',
-  gold: '#f4a261', blue: '#457b9d', light: '#a8dadc'
-};
-
-const PLOTLY_LAYOUT = {
-  font: { family: 'Inter, sans-serif', size: 12 },
-  paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
-  margin: { l: 60, r: 20, t: 40, b: 50 },
-  xaxis: { gridcolor: '#e0e6ed', zerolinecolor: '#ccc' },
-  yaxis: { gridcolor: '#e0e6ed', zerolinecolor: '#ccc' },
-};
-
-const PLOTLY_CONFIG = { responsive: true, displayModeBar: true, modeBarButtonsToRemove: ['lasso2d','select2d'], displaylogo: false };
-
-// ============================================================
-// LOAD DATA
-// ============================================================
 async function loadData() {
   try {
-    const resp = await fetch('data/web/dashboard_data.json');
-    if (!resp.ok) throw new Error('File tidak ditemukan');
+    const resp = await fetch('dashboard_data.json');
     DATA = await resp.json();
-    renderAll();
-  } catch (e) {
-    console.error('Error loading data:', e);
-    document.getElementById('summary-cards').innerHTML =
-      `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#e76f51">
-        <h3>⚠ Data belum tersedia</h3>
-        <p style="margin-top:8px;font-size:.9rem">Jalankan notebook <code>05_export_web.py</code> terlebih dahulu untuk menghasilkan <code>data/web/dashboard_data.json</code></p>
-        <p style="margin-top:16px;font-size:.82rem;color:#636e72">Lihat <strong>PANDUAN_LENGKAP.md</strong> untuk instruksi step-by-step.</p>
-      </div>`;
+    initAll();
+  } catch(e) {
+    console.error('Failed to load data:', e);
+    document.body.innerHTML += '<div style="color:red;padding:40px;text-align:center;font-size:18px">⚠️ Error: Tidak bisa memuat dashboard_data.json<br><small>Pastikan file dashboard_data.json berada di folder yang sama dengan index.html</small></div>';
   }
 }
 
-// ============================================================
-// RENDER ALL SECTIONS
-// ============================================================
-function renderAll() {
-  renderSummaryCards();
-  renderMap();
-  renderTimeseries('sla');
-  renderDecomposition();
-  renderPerigee();
-  renderEkman();
-  renderMJO();
-  renderSubsidence();
-  renderConclusion();
-  renderSources();
+// ==============================
+// PLOTLY DEFAULTS
+// ==============================
+const PL = {
+  paper_bgcolor: 'rgba(0,0,0,0)',
+  plot_bgcolor: 'rgba(26,35,50,0.5)',
+  font: { color: '#94a3b8', family: 'Segoe UI, system-ui, sans-serif', size: 12 },
+  margin: { l: 60, r: 30, t: 30, b: 50 },
+  xaxis: { gridcolor: 'rgba(51,65,85,0.5)', zerolinecolor: 'rgba(51,65,85,0.5)', type: 'date' },
+  yaxis: { gridcolor: 'rgba(51,65,85,0.5)', zerolinecolor: 'rgba(51,65,85,0.5)' },
+  legend: { orientation: 'h', y: -0.2, font: { size: 11 } },
+  hovermode: 'x unified'
+};
+const PC = { displayModeBar: true, modeBarButtonsToRemove: ['lasso2d','select2d'], displaylogo: false, responsive: true };
+
+function rl(extra) {
+  return { ...PL, ...extra, xaxis: { ...PL.xaxis, ...(extra&&extra.xaxis||{}), rangeslider: { visible: true, bgcolor: 'rgba(26,35,50,0.3)' } } };
 }
 
-// ============================================================
-// 1. SUMMARY CARDS
-// ============================================================
-function renderSummaryCards() {
-  const s = DATA.summary;
-  const cards = [
-    { label: 'Tren SLR (Altimetri)', value: s.slr_trend_mm_yr ? `+${s.slr_trend_mm_yr}` : '—', unit: 'mm/tahun', cls: 'primary' },
-    { label: 'Penurunan Tanah', value: s.subsidence_mm_yr ? `${s.subsidence_mm_yr}` : '—', unit: 'mm/tahun', cls: 'coral' },
-    { label: 'Kenaikan Relatif', value: s.relative_slr_mm_yr ? `+${s.relative_slr_mm_yr}` : '—', unit: 'mm/tahun', cls: 'coral' },
-    { label: 'HAT (Highest Astronomical Tide)', value: s.hat_m || '—', unit: 'm', cls: '' },
-    { label: 'Residu Maksimum', value: s.residu_max_mm ? `+${s.residu_max_mm}` : '—', unit: 'mm', cls: 'gold' },
-    { label: 'Setup Ekman Maks', value: s.ekman_max_mm || '—', unit: 'mm', cls: '' },
-    { label: 'Efek MJO (fase puncak)', value: s.mjo_effect_mm ? `+${s.mjo_effect_mm}` : '—', unit: 'mm', cls: 'primary' },
-    { label: 'Perigee Enhancement', value: s.perigee_enhancement_pct ? `~${s.perigee_enhancement_pct}` : '—', unit: '%', cls: 'gold' },
-  ];
-
-  document.getElementById('summary-cards').innerHTML = cards.map(c =>
-    `<div class="card ${c.cls}">
-      <div class="card-label">${c.label}</div>
-      <div class="card-value">${c.value}</div>
-      <div class="card-unit">${c.unit}</div>
-    </div>`
-  ).join('');
+// ==============================
+// INIT
+// ==============================
+function initAll() {
+  initMap();
+  initSLA('all');
+  initTG('benoa');
+  initBP();
+  initEkman('timeseries');
+  initWind('DJF');
+  initMJO('composite');
+  initPerigee();
+  initTrend('altimetri');
+  initDecomp();
+  initLag('all');
 }
 
-// ============================================================
-// 2. MAP
-// ============================================================
-function renderMap() {
+// ==============================
+// MAP
+// ==============================
+let map, baseLayers={}, stationMarkers=[], slaGridLayer, windLayer;
+const stColors = { semarang:'#ef4444', padang:'#f59e0b', cilacap:'#10b981', prigi:'#8b5cf6', benoa:'#06b6d4' };
+
+function initMap() {
   map = L.map('map').setView([-6.5, 110], 6);
-  // Esri Ocean Basemap (batimetri — cocok untuk oseanografi)
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Basemap © Esri, GEBCO, NOAA', maxZoom: 13
-  }).addTo(map);
-  // Label overlay (nama kota, laut, negara)
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 13
-  }).addTo(map);
+  baseLayers.ocean = L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom:13, attribution:'Esri, GEBCO, NOAA' }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom:13 })
+  ]);
+  baseLayers.satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom:18, attribution:'Esri' });
+  baseLayers.topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom:18, attribution:'Esri' });
+  baseLayers.ocean.addTo(map);
 
-  // Station markers
-  DATA.stations.forEach(st => {
-    const color = st.type === 'primary' ? '#e76f51' : '#1b4965';
-    const size = st.type === 'primary' ? 10 : 7;
-    L.circleMarker([st.lat, st.lon], {
-      radius: size, fillColor: color, fillOpacity: 0.9,
-      color: '#fff', weight: 2
-    }).addTo(map).bindPopup(`<b>${st.name}</b><br>${st.lat}°, ${st.lon}°<br><i>${st.type}</i>`);
-  });
-
-  // Initial wind
-  if (DATA.wind_seasonal && DATA.wind_seasonal.DJF) {
-    setWindSeason('DJF');
+  for (const [name, info] of Object.entries(DATA.stations)) {
+    const m = L.circleMarker([info.lat, info.lon], {
+      radius: name==='semarang'?10:7, color: stColors[name], fillColor: stColors[name], fillOpacity:0.8, weight:2
+    }).bindPopup('<b style="font-size:14px">'+name.charAt(0).toUpperCase()+name.slice(1)+'</b><br>Lat: '+info.lat.toFixed(4)+'°<br>Lon: '+info.lon.toFixed(4)+'°<br><small>Klik tab SLA/Pasut untuk data stasiun ini</small>');
+    m.addTo(map); stationMarkers.push(m);
   }
-}
 
-function setWindSeason(season) {
-  // Update tab buttons
-  document.querySelectorAll('#wind-tabs .tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.textContent.startsWith(season));
-  });
+  slaGridLayer = L.layerGroup();
+  for (const [name, info] of Object.entries(DATA.stations)) {
+    L.rectangle([[info.lat-0.125,info.lon-0.125],[info.lat+0.125,info.lon+0.125]],
+      { color:'#3b82f6', fillColor:'#3b82f6', fillOpacity:0.15, weight:1, dashArray:'4' }
+    ).bindPopup('Grid CMEMS 0.25° — '+name+'<br><small>Data SLA diekstrak dari grid point ini</small>').addTo(slaGridLayer);
+  }
 
-  if (!DATA.wind_seasonal || !DATA.wind_seasonal[season]) return;
-
-  // Remove old wind arrows
-  if (windLayer) map.removeLayer(windLayer);
   windLayer = L.layerGroup();
+  buildWindOverlay('DJF');
 
-  const wind = DATA.wind_seasonal[season];
-  const scale = 2.5; // arrow length scale
-
-  for (let i = 0; i < wind.lats.length; i++) {
-    for (let j = 0; j < wind.lons.length; j++) {
-      const lat = wind.lats[i];
-      const lon = wind.lons[j];
-      const u = wind.u[i][j];
-      const v = wind.v[i][j];
-      const spd = Math.sqrt(u*u + v*v);
-
-      if (spd < 0.5) continue; // skip very weak winds
-
-      // Arrow endpoint
-      const endLat = lat + v * scale * 0.08;
-      const endLon = lon + u * scale * 0.08;
-
-      // Color by speed
-      const hue = Math.max(0, Math.min(240, 240 - spd * 30));
-      const color = `hsl(${hue}, 70%, 50%)`;
-
-      L.polyline([[lat, lon], [endLat, endLon]], {
-        color: color, weight: 1.5, opacity: 0.7
-      }).addTo(windLayer);
-
-      // Arrowhead
-      const angle = Math.atan2(v, u);
-      const headLen = 0.15;
-      const a1Lat = endLat - headLen * Math.sin(angle + 0.5);
-      const a1Lon = endLon - headLen * Math.cos(angle + 0.5);
-      const a2Lat = endLat - headLen * Math.sin(angle - 0.5);
-      const a2Lon = endLon - headLen * Math.cos(angle - 0.5);
-
-      L.polyline([[a1Lat, a1Lon], [endLat, endLon], [a2Lat, a2Lon]], {
-        color: color, weight: 1.5, opacity: 0.7
-      }).addTo(windLayer);
-    }
-  }
-
-  windLayer.addTo(map);
-}
-
-// ============================================================
-// 3. TIME SERIES
-// ============================================================
-function showTimeTab(tab) {
-  document.querySelectorAll('#deret-waktu .tab-btn').forEach((btn, i) => {
-    btn.classList.toggle('active', ['sla','bandpass','trend','lagcorr'][i] === tab);
+  document.getElementById('basemapSelect').addEventListener('change', function() {
+    for (var k in baseLayers) map.removeLayer(baseLayers[k]);
+    baseLayers[this.value].addTo(map);
   });
-  renderTimeseries(tab);
 }
 
-function renderTimeseries(tab) {
-  const el = 'timeseries-chart';
-
-  if (tab === 'sla') {
-    const traces = [];
-    const colors = [COLORS.coral, COLORS.primary, COLORS.accent, COLORS.gold, COLORS.blue];
-    let i = 0;
-
-    // Altimetri SLA
-    for (const [name, d] of Object.entries(DATA.sla_timeseries || {})) {
-      traces.push({
-        x: d.dates, y: d.values, type: 'scatter', mode: 'lines',
-        name: `${name} (altimetri)`, line: { width: 1, color: colors[i % colors.length] },
-      });
-      i++;
+function buildWindOverlay(season) {
+  windLayer.clearLayers();
+  var wd = DATA.wind_seasonal[season]; if (!wd) return;
+  for (var i=0; i<wd.lats.length; i+=2) {
+    for (var j=0; j<wd.lons.length; j+=2) {
+      var u=wd.u[i][j], v=wd.v[i][j], spd=Math.sqrt(u*u+v*v);
+      if (spd<0.5) continue;
+      var sc=Math.min(spd*0.04,0.3), ang=Math.atan2(v,u);
+      L.polyline([[wd.lats[i],wd.lons[j]],[wd.lats[i]+sc*Math.sin(ang),wd.lons[j]+sc*Math.cos(ang)]],
+        { color: spd>5?'#ef4444':spd>3?'#f59e0b':'#3b82f6', weight:2, opacity:0.7 }
+      ).bindPopup(season+': u='+u.toFixed(1)+' m/s, v='+v.toFixed(1)+' m/s<br>Kecepatan: '+spd.toFixed(1)+' m/s').addTo(windLayer);
     }
-
-    Plotly.newPlot(el, traces, {
-      ...PLOTLY_LAYOUT, title: 'SLA Altimetri — 5 Stasiun',
-      xaxis: { ...PLOTLY_LAYOUT.xaxis, type: 'date', rangeslider: { visible: true } },
-      yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'SLA (mm)' },
-    }, PLOTLY_CONFIG);
-
-  } else if (tab === 'bandpass') {
-    const bp = DATA.bandpass;
-    if (!bp || bp.error) { document.getElementById(el).innerHTML = '<p>Data belum tersedia</p>'; return; }
-
-    Plotly.newPlot(el, [{
-      x: bp.dates, y: bp.values, type: 'scatter', mode: 'lines',
-      fill: 'tozeroy', fillcolor: 'rgba(231,111,81,0.12)',
-      line: { color: COLORS.coral, width: 1.5 }, name: 'Bandpass 20–100 hari'
-    }], {
-      ...PLOTLY_LAYOUT, title: `Filter Bandpass 20–100 Hari (kontribusi ${bp.pct_contribution}% variansi)`,
-      xaxis: { ...PLOTLY_LAYOUT.xaxis, type: 'date', rangeslider: { visible: true } },
-      yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'η (mm)' },
-    }, PLOTLY_CONFIG);
-
-  } else if (tab === 'trend') {
-    const sub = DATA.subsidence;
-    if (!sub || !sub.station_trends) { document.getElementById(el).innerHTML = '<p>Data belum tersedia</p>'; return; }
-
-    const traces = [];
-    const colors2 = [COLORS.accent, COLORS.primary, COLORS.coral, COLORS.gold, COLORS.blue];
-    let j = 0;
-    for (const [name, t] of Object.entries(sub.station_trends)) {
-      traces.push({
-        x: t.years, y: t.values, type: 'scatter', mode: 'markers',
-        name: name, marker: { color: colors2[j % colors2.length], size: 6 },
-      });
-      traces.push({
-        x: t.years, y: t.fit, type: 'scatter', mode: 'lines',
-        name: `${name} tren (${t.trend_mm_yr} mm/yr)`,
-        line: { color: colors2[j % colors2.length], dash: 'dash', width: 2 },
-        showlegend: true,
-      });
-      j++;
-    }
-
-    Plotly.newPlot(el, traces, {
-      ...PLOTLY_LAYOUT, title: 'Tren Sea Level Rise — Stasiun',
-      xaxis: { ...PLOTLY_LAYOUT.xaxis, rangeslider: { visible: true } },
-      yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Sea Level (mm)' },
-    }, PLOTLY_CONFIG);
-
-  } else if (tab === 'lagcorr') {
-    const lc = DATA.lag_correlation;
-    if (!lc || Object.keys(lc).length <= 1) { document.getElementById(el).innerHTML = '<p>Data belum tersedia</p>'; return; }
-
-    const traces = [];
-    const colors3 = [COLORS.coral, COLORS.primary, COLORS.gold, COLORS.accent];
-    let k = 0;
-    for (const [name, d] of Object.entries(lc)) {
-      if (name.startsWith('_')) continue;
-      traces.push({
-        x: d.lags, y: d.correlations, type: 'scatter', mode: 'lines',
-        name: `${name} (lag=${d.best_lag}d, r=${d.best_r})`,
-        line: { color: colors3[k % colors3.length], width: 2 },
-      });
-      k++;
-    }
-
-    Plotly.newPlot(el, traces, {
-      ...PLOTLY_LAYOUT,
-      title: `Lag-Korelasi (bandpass 20–100d) vs ${lc._reference || 'Referensi'}`,
-      xaxis: { ...PLOTLY_LAYOUT.xaxis, title: 'Lag (hari)' },
-      yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Korelasi' },
-      shapes: [{ type: 'line', x0: -30, x1: 30, y0: 0, y1: 0, line: { color: '#999', dash: 'dot' } }],
-    }, PLOTLY_CONFIG);
   }
 }
 
-// ============================================================
-// 4. DECOMPOSITION
-// ============================================================
-function renderDecomposition() {
-  const d = DATA.decomposition;
-  if (!d || d.error) {
-    document.getElementById('decomp-pie').innerHTML = `<p>Error: ${d?.error || 'data belum tersedia'}</p>`;
+function toggleLayer(name) {
+  var ids = { stations:'btnStations', slagrid:'btnSLAGrid', wind:'btnWindOverlay' };
+  var btn = document.getElementById(ids[name]);
+  if (name==='stations') {
+    if (btn.classList.contains('active')) { stationMarkers.forEach(function(m){map.removeLayer(m)}); btn.classList.remove('active'); }
+    else { stationMarkers.forEach(function(m){m.addTo(map)}); btn.classList.add('active'); }
+  } else if (name==='slagrid') {
+    if (btn.classList.contains('active')) { map.removeLayer(slaGridLayer); btn.classList.remove('active'); }
+    else { slaGridLayer.addTo(map); btn.classList.add('active'); }
+  } else {
+    if (btn.classList.contains('active')) { map.removeLayer(windLayer); btn.classList.remove('active'); }
+    else { windLayer.addTo(map); btn.classList.add('active'); }
+  }
+}
+
+// ==============================
+// SLA
+// ==============================
+function initSLA(station) {
+  var sla=DATA.sla_timeseries, traces=[];
+  if (station==='all') {
+    for (var nm in sla) traces.push({ x:sla[nm].dates, y:sla[nm].values, type:'scatter', mode:'lines', name:nm.charAt(0).toUpperCase()+nm.slice(1), line:{color:stColors[nm],width:1.5} });
+  } else {
+    var d=sla[station];
+    traces.push({ x:d.dates, y:d.values, type:'scatter', mode:'lines', name:station.charAt(0).toUpperCase()+station.slice(1), line:{color:stColors[station],width:2}, fill:'tozeroy', fillcolor:stColors[station]+'15' });
+  }
+  Plotly.newPlot('sla-chart', traces, rl({ yaxis:{...PL.yaxis,title:'SLA (mm)'} }), PC);
+}
+
+// ==============================
+// TIDE GAUGE
+// ==============================
+function initTG(station) {
+  var tg=DATA.tide_gauge_timeseries[station]; if (!tg) return;
+  Plotly.newPlot('tg-chart', [{ x:tg.dates, y:tg.values, type:'scatter', mode:'lines', name:station.charAt(0).toUpperCase()+station.slice(1), line:{color:'#10b981',width:1.5}, fill:'tozeroy', fillcolor:'rgba(16,185,129,0.1)' }],
+    rl({ yaxis:{...PL.yaxis,title:'Muka Air (mm)'} }), PC);
+}
+
+// ==============================
+// BANDPASS
+// ==============================
+function initBP() {
+  var bp=DATA.bandpass;
+  Plotly.newPlot('bp-chart', [
+    { x:bp.dates, y:bp.values, type:'scatter', mode:'lines', name:'Sinyal 20–100 hari', line:{color:'#8b5cf6',width:1.5}, fill:'tozeroy', fillcolor:'rgba(139,92,246,0.1)' },
+    { x:[bp.dates[0],bp.dates[bp.dates.length-1]], y:[0,0], type:'scatter', mode:'lines', line:{color:'rgba(255,255,255,0.2)',dash:'dash',width:1}, showlegend:false }
+  ], rl({ yaxis:{...PL.yaxis,title:'SLA Bandpass (mm)'} }), PC);
+}
+
+// ==============================
+// EKMAN
+// ==============================
+function initEkman(view) {
+  var ek=DATA.ekman;
+  if (view==='timeseries') {
+    var posY=ek.monthly_values.map(function(v){return v>0?v:null}), negY=ek.monthly_values.map(function(v){return v<=0?v:null});
+    Plotly.newPlot('ekman-chart', [
+      { x:ek.monthly_dates, y:posY, type:'scatter', mode:'lines', name:'Setup (+) — angin ke pantai', line:{color:'#f59e0b',width:1.5}, fill:'tozeroy', fillcolor:'rgba(245,158,11,0.15)' },
+      { x:ek.monthly_dates, y:negY, type:'scatter', mode:'lines', name:'Setdown (−) — angin dari pantai', line:{color:'#06b6d4',width:1.5}, fill:'tozeroy', fillcolor:'rgba(6,182,212,0.15)' }
+    ], rl({ yaxis:{...PL.yaxis,title:'Ekman Setup (mm)'} }), PC);
+  } else {
+    var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    var cols=ek.climatology_ekman.map(function(v){return v>0?'#f59e0b':'#06b6d4'});
+    Plotly.newPlot('ekman-chart', [{ x:months, y:ek.climatology_ekman, type:'bar', marker:{color:cols}, name:'Klimatologi Ekman',
+      text:ek.climatology_ekman.map(function(v){return (v>0?'+':'')+v.toFixed(1)+' mm'}), textposition:'outside', textfont:{color:'#94a3b8',size:10}
+    }],
+      { ...PL, xaxis:{...PL.xaxis,type:'category',title:'Bulan'}, yaxis:{...PL.yaxis,title:'Ekman Setup (mm)'} }, PC);
+  }
+}
+
+// ==============================
+// WIND
+// ==============================
+function initWind(season) {
+  var wd=DATA.wind_seasonal[season]; if (!wd) return;
+  document.getElementById('wind-season-label').textContent=season;
+
+  var annotations=[], scaleFactor=0.08;
+  for (var i=0;i<wd.lats.length;i++) for (var j=0;j<wd.lons.length;j++) {
+    var spd=Math.sqrt(wd.u[i][j]**2+wd.v[i][j]**2); if (spd<0.3) continue;
+    annotations.push({ x:wd.lons[j]+wd.u[i][j]*scaleFactor, y:wd.lats[i]+wd.v[i][j]*scaleFactor,
+      ax:wd.lons[j], ay:wd.lats[i], xref:'x', yref:'y', axref:'x', ayref:'y',
+      showarrow:true, arrowhead:2, arrowsize:1.2, arrowwidth:1.5,
+      arrowcolor: spd>5?'#ef4444':spd>3?'#f59e0b':'#60a5fa' });
+  }
+
+  var speedGrid=[];
+  for (var i=0;i<wd.lats.length;i++) { var row=[]; for (var j=0;j<wd.lons.length;j++) row.push(Math.sqrt(wd.u[i][j]**2+wd.v[i][j]**2)); speedGrid.push(row); }
+
+  var htxt=wd.lats.map(function(lat,i){ return wd.lons.map(function(lon,j){
+    return season+' ('+lat.toFixed(1)+'°S, '+lon.toFixed(1)+'°E)<br>u = '+wd.u[i][j].toFixed(1)+' m/s (zonal)<br>v = '+wd.v[i][j].toFixed(1)+' m/s (meridional)<br>Kecepatan total = '+Math.sqrt(wd.u[i][j]**2+wd.v[i][j]**2).toFixed(1)+' m/s';
+  })});
+
+  Plotly.newPlot('wind-chart', [
+    { x:wd.lons, y:wd.lats, z:speedGrid, type:'heatmap',
+      colorscale:[[0,'rgba(10,14,23,0.3)'],[0.3,'rgba(59,130,246,0.3)'],[0.6,'rgba(245,158,11,0.3)'],[1,'rgba(239,68,68,0.5)']],
+      colorbar:{title:'m/s',titlefont:{color:'#94a3b8'},tickfont:{color:'#94a3b8'}},
+      hovertemplate:'%{text}<extra></extra>', text:htxt },
+    { x:[110.4167], y:[-6.9833], type:'scatter', mode:'markers+text',
+      marker:{size:12,color:'#ef4444',symbol:'star'}, text:['Semarang'], textposition:'top center', textfont:{color:'#ef4444',size:12}, showlegend:false }
+  ], { ...PL, xaxis:{...PL.xaxis,type:'linear',title:'Bujur (°E)',range:[104.5,116.5]}, yaxis:{...PL.yaxis,title:'Lintang (°S)',scaleanchor:'x',range:[-9.5,-3.5]}, annotations:annotations }, PC);
+}
+
+function showWindSeason(season, btn) {
+  document.querySelectorAll('#wind-tabs button').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  initWind(season);
+  buildWindOverlay(season);
+}
+
+// ==============================
+// MJO
+// ==============================
+function initMJO(view) {
+  var mjo=DATA.mjo;
+  if (view==='composite') {
+    Plotly.newPlot('mjo-chart', [{
+      x:mjo.composite_phases.map(function(p){return 'Fase '+p}), y:mjo.composite_mean,
+      error_y:{type:'data',array:mjo.composite_std,visible:true,color:'rgba(139,92,246,0.4)'},
+      type:'bar', marker:{color:mjo.composite_mean.map(function(v){return v>100?'#8b5cf6':v>50?'#3b82f6':'#64748b'})},
+      text:mjo.composite_count.map(function(c){return 'n='+c}), textposition:'outside', textfont:{color:'#94a3b8',size:10}, name:'Mean SLA saat MJO aktif'
+    }], { ...PL, xaxis:{...PL.xaxis,type:'category',title:'Fase MJO (posisi konveksi aktif)'}, yaxis:{...PL.yaxis,title:'SLA Komposit (mm)'} }, PC);
+  } else {
+    Plotly.newPlot('mjo-chart', [
+      { x:mjo.lag_days, y:mjo.lag_correlation, type:'scatter', mode:'lines+markers', line:{color:'#8b5cf6',width:2}, marker:{size:4}, name:'Korelasi MJO–SLA', fill:'tozeroy', fillcolor:'rgba(139,92,246,0.08)' },
+      { x:[mjo.best_lag], y:[mjo.best_r], type:'scatter', mode:'markers+text', marker:{size:14,color:'#ef4444',symbol:'star'},
+        text:['Maks: lag='+mjo.best_lag+' hari, r='+mjo.best_r.toFixed(3)], textposition:'top center', textfont:{color:'#ef4444',size:12}, showlegend:false }
+    ], { ...PL, xaxis:{...PL.xaxis,type:'linear',title:'Lag (hari — positif = MJO mendahului)'}, yaxis:{...PL.yaxis,title:'Korelasi'} }, PC);
+  }
+}
+
+// ==============================
+// PERIGEE
+// ==============================
+function initPerigee() {
+  var p=DATA.perigee;
+  Plotly.newPlot('perigee-chart', [{
+    x:['Saat Perigee','Normal (Non-Perigee)'], y:[p.perigee_mean, p.normal_mean],
+    type:'bar', marker:{color:['#f59e0b','#3b82f6'],line:{color:['#f59e0b','#3b82f6'],width:2}},
+    text:[p.perigee_mean.toFixed(1)+' mm', p.normal_mean.toFixed(1)+' mm'],
+    textposition:'outside', textfont:{color:'#f1f5f9',size:13}
+  }], { ...PL, xaxis:{...PL.xaxis,type:'category'}, yaxis:{...PL.yaxis,title:'Rata-rata Rentang Pasut (mm)',range:[0,550]} }, PC);
+}
+
+// ==============================
+// TREND
+// ==============================
+function initTrend(station) {
+  var st=DATA.subsidence.station_trends;
+  var tColors={altimetri:'#3b82f6',benoa:'#06b6d4',cilacap:'#10b981',padang:'#f59e0b',prigi:'#8b5cf6'};
+  if (station==='compare') {
+    var traces=[];
+    for (var nm in st) { if (nm==='ringkasan_jam_per_tahun') continue; var d=st[nm];
+      traces.push({ x:d.years.map(String), y:d.fit, type:'scatter', mode:'lines', name:nm.charAt(0).toUpperCase()+nm.slice(1)+' ('+(d.trend_mm_yr>0?'+':'')+d.trend_mm_yr.toFixed(1)+' mm/th)', line:{color:tColors[nm],width:2} });
+    }
+    Plotly.newPlot('trend-chart', traces, { ...PL, xaxis:{...PL.xaxis,type:'category',title:'Tahun'}, yaxis:{...PL.yaxis,title:'Linear Fit (mm)'} }, PC);
     return;
   }
-
-  const colors = [COLORS.primary, COLORS.accent, COLORS.coral, COLORS.gold];
-
-  Plotly.newPlot('decomp-pie', [{
-    labels: d.components, values: d.pct, type: 'pie',
-    marker: { colors: colors },
-    textinfo: 'label+percent', textposition: 'outside',
-    hole: 0.4,
-  }], {
-    ...PLOTLY_LAYOUT, title: 'Kontribusi Variansi', showlegend: false,
-  }, PLOTLY_CONFIG);
-
-  Plotly.newPlot('decomp-bar', [{
-    x: d.components, y: d.variance_mm2, type: 'bar',
-    marker: { color: colors },
-    text: d.variance_mm2.map(v => `${v} mm²`), textposition: 'outside',
-  }], {
-    ...PLOTLY_LAYOUT, title: 'Variansi per Komponen',
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Variansi (mm²)' },
-  }, PLOTLY_CONFIG);
+  var d=st[station]; if (!d) return;
+  Plotly.newPlot('trend-chart', [
+    { x:d.years.map(String), y:d.values, type:'scatter', mode:'markers', marker:{color:tColors[station],size:8,opacity:0.7}, name:'Data rata-rata tahunan' },
+    { x:d.years.map(String), y:d.fit, type:'scatter', mode:'lines', line:{color:tColors[station],width:2.5,dash:'dash'},
+      name:'Trend: '+(d.trend_mm_yr>0?'+':'')+d.trend_mm_yr.toFixed(2)+' mm/th (R²='+(d.r_squared||0).toFixed(3)+')' }
+  ], { ...PL, xaxis:{...PL.xaxis,type:'category',title:'Tahun'}, yaxis:{...PL.yaxis,title:'Rata-rata Tahunan (mm)'} }, PC);
 }
 
-// ============================================================
-// 5. PERIGEE TEST
-// ============================================================
-function renderPerigee() {
-  const p = DATA.perigee;
-  if (!p) return;
-
-  document.getElementById('perigee-cards').innerHTML = `
-    <div class="card"><div class="card-label">Fraksi Perigee (Semua Hari)</div><div class="card-value">${p.frac_all_pct}%</div></div>
-    <div class="card gold"><div class="card-label">Perigee saat Rob > P90</div><div class="card-value">${p.frac_p90_pct}%</div></div>
-    <div class="card coral"><div class="card-label">Perigee saat Rob > P95</div><div class="card-value">${p.frac_p95_pct}%</div></div>
-    <div class="card primary"><div class="card-label">Enhancement Perigee</div><div class="card-value">~${p.enhancement_pct}%</div><div class="card-unit">lebih tinggi dari rata-rata</div></div>
-  `;
-
-  Plotly.newPlot('perigee-chart', [
-    { x: ['Non-Perigee'], y: [p.normal_mean], type: 'bar', name: 'Non-Perigee',
-      marker: { color: COLORS.blue }, error_y: { type: 'data', array: [p.normal_std], visible: true } },
-    { x: ['Perigee/Supermoon'], y: [p.perigee_mean], type: 'bar', name: 'Perigee',
-      marker: { color: COLORS.coral }, error_y: { type: 'data', array: [p.perigee_std], visible: true } },
-  ], {
-    ...PLOTLY_LAYOUT, title: 'Perbandingan Rata-rata Muka Laut: Perigee vs Non-Perigee',
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'η rata-rata (mm)' },
-    barmode: 'group',
-  }, PLOTLY_CONFIG);
+// ==============================
+// DECOMPOSITION
+// ==============================
+function initDecomp() {
+  var dc=DATA.decomposition;
+  Plotly.newPlot('decomp-chart', [{
+    labels:dc.components, values:dc.variance_mm2, type:'pie', hole:0.5,
+    marker:{colors:['#3b82f6','#f59e0b','#8b5cf6','#ef4444']},
+    textinfo:'label+percent', textfont:{color:'#f1f5f9',size:13},
+    hovertemplate:'%{label}<br>Variansi: %{value:.0f} mm²<br>Kontribusi: %{percent}<extra></extra>'
+  }], { ...PL, showlegend:true, legend:{orientation:'h',y:-0.1,font:{size:12,color:'#94a3b8'}} }, PC);
 }
 
-// ============================================================
-// 6. EKMAN
-// ============================================================
-function renderEkman() {
-  const e = DATA.ekman;
-  if (!e || e.error) return;
-
-  document.getElementById('ekman-cards').innerHTML = `
-    <div class="card"><div class="card-label">Rata-rata Δη</div><div class="card-value">${e.mean_mm}</div><div class="card-unit">mm</div></div>
-    <div class="card coral"><div class="card-label">Maks Setup (+rob)</div><div class="card-value">${e.max_mm}</div><div class="card-unit">mm</div></div>
-    <div class="card primary"><div class="card-label">Min (surut)</div><div class="card-value">${e.min_mm}</div><div class="card-unit">mm</div></div>
-    <div class="card gold"><div class="card-label">Std Deviasi</div><div class="card-value">${e.std_mm}</div><div class="card-unit">mm</div></div>
-  `;
-
-  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-
-  Plotly.newPlot('ekman-clim-chart', [{
-    x: months, y: e.climatology_ekman, type: 'bar',
-    marker: { color: e.climatology_ekman.map(v => v > 0 ? COLORS.coral : COLORS.blue) },
-    name: 'Ekman setup',
-  }], {
-    ...PLOTLY_LAYOUT, title: 'Klimatologi Ekman Setup per Bulan',
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Δη (mm)' },
-    shapes: [{ type: 'line', x0: -0.5, x1: 11.5, y0: 0, y1: 0, line: { color: '#999', dash: 'dot' } }],
-  }, PLOTLY_CONFIG);
-
-  Plotly.newPlot('ekman-ts-chart', [{
-    x: months, y: e.climatology_wind, type: 'scatter', mode: 'lines+markers',
-    line: { color: COLORS.primary, width: 2 },
-    marker: { size: 8 }, name: 'Kecepatan angin',
-  }], {
-    ...PLOTLY_LAYOUT, title: 'Klimatologi Kecepatan Angin Laut Jawa',
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Kecepatan (m/s)' },
-  }, PLOTLY_CONFIG);
+// ==============================
+// LAG CORRELATION
+// ==============================
+function initLag(station) {
+  var ld=DATA.lag_correlation, traces=[];
+  if (station==='all') {
+    for (var nm in ld) { if (nm==='_reference'||nm==='ringkasan_jam_per_tahun') continue;
+      traces.push({ x:ld[nm].lags, y:ld[nm].correlations, type:'scatter', mode:'lines', name:nm.charAt(0).toUpperCase()+nm.slice(1)+' (lag='+ld[nm].best_lag+'d, r='+ld[nm].best_r.toFixed(3)+')', line:{color:stColors[nm],width:2} });
+    }
+  } else {
+    var d=ld[station]; if (!d) return;
+    traces.push({ x:d.lags, y:d.correlations, type:'scatter', mode:'lines', name:station.charAt(0).toUpperCase()+station.slice(1), line:{color:stColors[station],width:2}, fill:'tozeroy', fillcolor:stColors[station]+'15' });
+    traces.push({ x:[d.best_lag], y:[d.best_r], type:'scatter', mode:'markers+text', marker:{size:12,color:'#ef4444',symbol:'star'},
+      text:['Best: lag='+d.best_lag+'d, r='+d.best_r.toFixed(3)], textposition:'top center', textfont:{color:'#ef4444',size:12}, showlegend:false });
+  }
+  traces.push({ x:[-30,30], y:[0,0], type:'scatter', mode:'lines', line:{color:'rgba(255,255,255,0.15)',dash:'dash',width:1}, showlegend:false });
+  Plotly.newPlot('lag-chart', traces, { ...PL, xaxis:{...PL.xaxis,type:'linear',title:'Lag (hari — positif = stasiun menyusul Semarang)'}, yaxis:{...PL.yaxis,title:'Korelasi'} }, PC);
 }
 
-// ============================================================
-// 7. MJO
-// ============================================================
-function renderMJO() {
-  const m = DATA.mjo;
-  if (!m || m.error) return;
-
-  const phases = m.composite_phases.map(p => `Fase ${p}`);
-  const barColors = m.composite_mean.map(v => v > 0 ? COLORS.coral : COLORS.blue);
-
-  Plotly.newPlot('mjo-composite', [{
-    x: phases, y: m.composite_mean, type: 'bar',
-    marker: { color: barColors },
-    error_y: { type: 'data', array: m.composite_std, visible: true },
-    text: m.composite_count.map(n => `n=${n}`), textposition: 'outside',
-  }], {
-    ...PLOTLY_LAYOUT, title: 'Composite SLA Semarang per Fase MJO',
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'SLA anomali (mm)' },
-    shapes: [{ type: 'line', x0: -0.5, x1: 7.5, y0: 0, y1: 0, line: { color: '#999', dash: 'dot' } }],
-  }, PLOTLY_CONFIG);
-
-  Plotly.newPlot('mjo-lag', [{
-    x: m.lag_days, y: m.lag_correlation, type: 'scatter', mode: 'lines+markers',
-    line: { color: COLORS.accent, width: 2 }, marker: { size: 4 },
-  }], {
-    ...PLOTLY_LAYOUT,
-    title: `Korelasi Amplitudo MJO → SLA Semarang (lag terbaik = ${m.best_lag} hari, r = ${m.best_r})`,
-    xaxis: { ...PLOTLY_LAYOUT.xaxis, title: 'Lag (hari, MJO mendahului SLA)' },
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'Korelasi' },
-    shapes: [
-      { type: 'line', x0: 0, x1: 44, y0: 0, y1: 0, line: { color: '#999', dash: 'dot' } },
-      { type: 'line', x0: m.best_lag, x1: m.best_lag, y0: -0.5, y1: 0.5, line: { color: COLORS.coral, dash: 'dash', width: 2 } },
-    ],
-  }, PLOTLY_CONFIG);
+// ==============================
+// TAB SYSTEM
+// ==============================
+function showTab(section, tab, btn) {
+  btn.closest('.tabs').querySelectorAll('button').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  switch(section) {
+    case 'sla': initSLA(tab); break;
+    case 'tg': initTG(tab); break;
+    case 'ekman': initEkman(tab); break;
+    case 'mjo': initMJO(tab); break;
+    case 'trend': initTrend(tab); break;
+    case 'lag': initLag(tab); break;
+  }
 }
 
-// ============================================================
-// 8. SUBSIDENCE
-// ============================================================
-function renderSubsidence() {
-  const sub = DATA.subsidence;
-  if (!sub) return;
-
-  document.getElementById('subsidence-cards').innerHTML = `
-    <div class="card primary"><div class="card-label">Tren Altimetri (Absolut)</div><div class="card-value">${sub.trend_altimetri_mm_yr ?? '—'}</div><div class="card-unit">mm/tahun</div></div>
-    <div class="card"><div class="card-label">Tren Tide Gauge (Relatif)</div><div class="card-value">${sub.trend_tg_mm_yr ?? '—'}</div><div class="card-unit">mm/tahun (${sub.tg_source})</div></div>
-    <div class="card coral"><div class="card-label">Subsidence</div><div class="card-value">${sub.subsidence_mm_yr ?? '—'}</div><div class="card-unit">mm/tahun</div></div>
-    <div class="card gold"><div class="card-label">SLR Relatif</div><div class="card-value">${sub.relative_slr_mm_yr ? '+' + sub.relative_slr_mm_yr : '—'}</div><div class="card-unit">mm/tahun</div></div>
-  `;
-
-  // Bar chart: subsidence components
-  const vals = [sub.trend_altimetri_mm_yr || 0, Math.abs(sub.subsidence_mm_yr || 0), sub.relative_slr_mm_yr || 0];
-  Plotly.newPlot('subsidence-chart', [{
-    x: ['SLR Absolut\n(altimetri)', 'Subsidence\n(tanah turun)', 'SLR Relatif\n(yang dirasakan)'],
-    y: vals, type: 'bar',
-    marker: { color: [COLORS.primary, COLORS.coral, COLORS.gold] },
-    text: vals.map(v => `${v} mm/yr`), textposition: 'outside',
-  }], {
-    ...PLOTLY_LAYOUT,
-    title: 'Komponen Kenaikan Muka Laut Relatif di Semarang',
-    yaxis: { ...PLOTLY_LAYOUT.yaxis, title: 'mm/tahun' },
-  }, PLOTLY_CONFIG);
-}
-
-// ============================================================
-// 9. CONCLUSION
-// ============================================================
-function renderConclusion() {
-  const s = DATA.summary;
-  const bp = DATA.bandpass || {};
-  const e = DATA.ekman || {};
-  const sub = DATA.subsidence || {};
-
-  const rows = [
-    ['1', 'Prediksi pasut & residu', 'UTide / TPXO9 + observasi', `HAT = ${s.hat_m || '—'} m, residu maks = ${s.residu_max_mm || '—'} mm`],
-    ['2', 'Filter 20–100 hari & lag-korelasi', 'Butterworth orde-4', `Kontribusi ${bp.pct_contribution || '—'}%, amplitudo ±${bp.typical_amplitude_mm || '—'} mm`],
-    ['3', 'Setup Ekman', 'τ·L/(ρ·g·H), ERA5', `Maks = ${e.max_mm || '—'} mm (DJF baratan)`],
-    ['4', 'Laju subsidence', 'tren_tg − tren_altimetri', `Subsidence = ${sub.subsidence_mm_yr || '—'} mm/yr, SLR relatif = ${sub.relative_slr_mm_yr || '—'} mm/yr`],
-  ];
-
-  document.getElementById('b3-tbody').innerHTML = rows.map(r =>
-    `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`
-  ).join('');
-
-  const p = DATA.perigee || {};
-  document.getElementById('verdict-text').innerHTML =
-    `<strong>BENAR SEBAGIAN.</strong> Perigee memperkuat pasut ~${p.enhancement_pct || '?'}%, ` +
-    `tapi ROB BESAR memerlukan kombinasi:<br>` +
-    `→ Pasang perigee/purnama (astronomi) +<br>` +
-    `→ Setup angin baratan DJF (lokal, maks ${e.max_mm || '?'} mm) +<br>` +
-    `→ Remote forcing MJO/Kelvin wave (regional, +${s.mjo_effect_mm || '?'} mm) +<br>` +
-    `→ Subsidence ${sub.subsidence_mm_yr || '?'} mm/yr (struktural jangka panjang)<br><br>` +
-    `Peringatan dini minimum 1 minggu REALISTIS dengan memantau jadwal pasut + indeks MJO + prakiraan angin.`;
-}
-
-// ============================================================
-// 10. SOURCES
-// ============================================================
-function renderSources() {
-  const ds = DATA.metadata.data_sources;
-  const items = [
-    { code: 'D1', name: ds.D1, detail: 'Produk: BIG Ina Sea Level + UHSLC Research Quality | Domain: Stasiun Semarang, Padang, Cilacap, Prigi, Benoa' },
-    { code: 'D3', name: ds.D3, detail: 'Produk: SEALEVEL_GLO_PHY_L4 | Domain: 105–120°E, 12°S–0° | Resolusi: 0.25° harian' },
-    { code: 'D7', name: ds.D7, detail: 'Produk: ERA5 reanalysis hourly/daily | Variabel: u10, v10, msl | Domain: Laut Jawa 108–112°E, 5–8°S' },
-    { code: 'D10', name: ds.D10, detail: 'Produk: RMM1 & RMM2 index | Sumber: Bureau of Meteorology Australia' },
-  ];
-
-  document.getElementById('sources-list').innerHTML = items.map(s =>
-    `<div class="source-item">
-      <h4>${s.code} — ${s.name}</h4>
-      <p>${s.detail}</p>
-    </div>`
-  ).join('');
-}
-
-// ============================================================
-// NAVIGATION
-// ============================================================
-document.querySelectorAll('.nav-links a').forEach(link => {
-  link.addEventListener('click', function(e) {
-    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-    this.classList.add('active');
-    // Close mobile sidebar
-    document.querySelector('.sidebar').classList.remove('open');
-  });
+// ==============================
+// NAVBAR SCROLL
+// ==============================
+var sects=document.querySelectorAll('section'), navAs=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', function() {
+  var cur='';
+  sects.forEach(function(s){ if (window.scrollY>=s.offsetTop-100) cur=s.id; });
+  navAs.forEach(function(a){ a.classList.remove('active'); if (a.getAttribute('href')==='#'+cur) a.classList.add('active'); });
+});
+document.querySelectorAll('.nav-links a').forEach(function(a) {
+  a.addEventListener('click', function(e) { e.preventDefault(); var t=document.querySelector(a.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth'}); });
 });
 
-// Highlight on scroll
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const id = entry.target.id;
-      document.querySelectorAll('.nav-links a').forEach(a => {
-        a.classList.toggle('active', a.getAttribute('data-section') === id);
-      });
-    }
-  });
-}, { threshold: 0.3 });
-
-document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
-
-// ============================================================
-// INIT
-// ============================================================
+// ==============================
+// LOAD
+// ==============================
 loadData();
 </script>
 </body>
